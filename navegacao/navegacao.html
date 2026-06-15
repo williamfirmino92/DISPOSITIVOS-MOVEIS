@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apostila 03 — Navegação com React Navigation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0d1117; --sidebar-bg: #161b22; --surface: #21262d;
+      --border: #30363d; --accent: #dc2626; --accent-hover: #b91c1c;
+      --green: #16a34a; --blue: #3b82f6; --yellow: #f1e05a;
+      --text: #e6edf3; --text-muted: #8b949e;
+      --font-mono: 'Space Mono', monospace; --font-sans: 'Inter', sans-serif;
+      --sidebar-w: 285px; --header-h: 62px;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 15px; line-height: 1.75; }
+    a { color: inherit; text-decoration: none; }
+    p { color: var(--text-muted); margin-bottom: 14px; line-height: 1.85; }
+    strong { color: var(--text); font-weight: 600; }
+    .site-header { position: sticky; top: 0; z-index: 200; height: var(--header-h); background: var(--sidebar-bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; padding: 0 32px; }
+    .site-header .badge { background: var(--accent); color: #fff; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; flex-shrink: 0; }
+    .site-header h1 { font-family: var(--font-mono); font-size: 15px; font-weight: 400; color: var(--text-muted); }
+    .site-header h1 strong { color: var(--text); }
+    .header-tags { margin-left: auto; display: flex; gap: 8px; }
+    .htag { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); padding: 3px 10px; border-radius: 4px; }
+    .back-link { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px; transition: border-color .15s, color .15s; flex-shrink: 0; }
+    .back-link:hover { color: var(--accent); border-color: rgba(220,38,38,.3); }
+    .layout { display: flex; min-height: calc(100vh - var(--header-h)); }
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--border); position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); overflow-y: auto; padding: 20px 0 40px; }
+    .sidebar::-webkit-scrollbar { width: 3px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .nav-group-title { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1.8px; color: var(--text-muted); padding: 16px 20px 6px; opacity: .6; }
+    .nav-link { display: flex; align-items: center; gap: 10px; padding: 7px 20px; font-size: 13px; color: var(--text-muted); border-left: 3px solid transparent; transition: all .15s ease; }
+    .nav-link:hover { color: var(--text); background: rgba(255,255,255,.04); border-left-color: var(--border); }
+    .nav-link.active { color: var(--text); border-left-color: var(--accent); background: rgba(220,38,38,.08); }
+    .nav-link .nav-num { font-family: var(--font-mono); font-size: 10px; color: var(--accent); opacity: .7; width: 20px; flex-shrink: 0; }
+    .nav-link.active .nav-num { opacity: 1; }
+    .nav-hr { border: none; border-top: 1px solid var(--border); margin: 10px 0; opacity: .5; }
+    .content { flex: 1; padding: 52px 72px 80px; max-width: 880px; }
+    .section { margin-bottom: 88px; scroll-margin-top: calc(var(--header-h) + 20px); }
+    .section-label { font-family: var(--font-mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+    .section > h2 { font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .section-intro { color: var(--text-muted); font-size: 15px; line-height: 1.9; margin-bottom: 36px; max-width: 720px; }
+    h3 { font-family: var(--font-sans); font-size: 17px; font-weight: 600; color: var(--text); margin: 36px 0 10px; display: flex; align-items: center; gap: 8px; }
+    h3::before { content: ''; display: inline-block; width: 3px; height: 18px; background: var(--accent); border-radius: 2px; flex-shrink: 0; }
+    code:not(pre code) { background: var(--surface); color: var(--yellow); padding: 2px 7px; border-radius: 4px; font-family: var(--font-mono); font-size: 12.5px; border: 1px solid var(--border); }
+    .code-block { background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 18px 0 28px; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .code-header .filename { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 7px; }
+    .code-header .filename::before { content: '●'; color: var(--accent); font-size: 8px; }
+    .lang-badge { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; padding: 2px 8px; border-radius: 4px; background: var(--border); color: var(--text-muted); }
+    .code-block pre { margin: 0; padding: 22px 20px; overflow-x: auto; }
+    .code-block pre code { font-family: var(--font-mono) !important; font-size: 12.5px !important; line-height: 1.85 !important; background: transparent !important; padding: 0 !important; border: none !important; color: inherit !important; }
+    .callout { border-radius: 8px; padding: 14px 18px; margin: 18px 0; border-left: 3px solid; font-size: 13.5px; line-height: 1.75; }
+    .callout-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 7px; }
+    .callout.tip  { background: rgba(22,163,74,.07);  border-color: var(--green); color: #bbf7d0; }
+    .callout.info { background: rgba(59,130,246,.07); border-color: var(--blue);  color: #bfdbfe; }
+    .callout.warn { background: rgba(234,179,8,.07);  border-color: #ca8a04;      color: #fef08a; }
+    .callout.red  { background: rgba(220,38,38,.07);  border-color: var(--accent); color: #fecaca; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 18px 16px; transition: border-color .2s; }
+    .card:hover { border-color: var(--accent); }
+    .card-icon { font-size: 22px; margin-bottom: 10px; }
+    .card h4 { font-family: var(--font-mono); font-size: 12.5px; color: var(--text); margin: 0 0 6px; }
+    .card p { font-size: 12.5px; margin: 0; color: var(--text-muted); line-height: 1.6; }
+    .steps { display: flex; flex-direction: column; gap: 16px; margin: 20px 0; }
+    .step { display: flex; gap: 14px; align-items: flex-start; }
+    .step-num { background: var(--accent); color: #fff; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .step-content h4 { font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--text); margin: 0 0 4px; }
+    .step-content p { font-size: 13.5px; margin: 0; }
+    .mtable { width: 100%; border-collapse: collapse; font-size: 13px; margin: 16px 0 28px; }
+    .mtable thead th { background: var(--surface); color: var(--text); padding: 11px 16px; text-align: left; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+    .mtable tbody td { padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-muted); vertical-align: top; }
+    .mtable tbody td:first-child { font-family: var(--font-mono); color: var(--yellow); font-size: 12.5px; }
+    .mtable tbody tr:hover td { background: rgba(255,255,255,.02); }
+    .site-footer { background: var(--sidebar-bg); border-top: 1px solid var(--border); padding: 28px 72px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+    .site-footer .accent { color: var(--accent); }
+    ::-webkit-scrollbar { width: 8px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    @media (max-width: 900px) { .sidebar { display: none; } .content { padding: 32px 24px 60px; } .site-header { padding: 0 20px; } .header-tags { display: none; } .site-footer { padding: 24px; } }
+
+    /* ── SIDEBAR TOGGLE ── */
+    .sidebar-toggle {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); cursor: pointer; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s, color .15s, border-color .15s; flex-shrink: 0;
+    }
+    .sidebar-toggle:hover { background: rgba(220,38,38,.1); color: var(--accent); border-color: rgba(220,38,38,.3); }
+    .sidebar { transition: width 0.25s ease, padding 0.25s ease; }
+    .sidebar.collapsed { width: 0; padding: 0; overflow: hidden; border: none; }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <span class="badge">Apostila 03</span>
+  <h1><strong>Navegação com React Navigation</strong> &nbsp;—&nbsp; Dispositivos Móveis</h1>
+  <div class="header-tags">
+    <span class="htag">Stack</span>
+    <span class="htag">Tab</span>
+    <span class="htag">Drawer</span>
+  </div>
+  <button class="sidebar-toggle" id="sidebarToggle" title="Alternar menu lateral">☰</button>
+  <a class="back-link" href="../index.html">← Voltar</a>
+</header>
+
+<div class="layout">
+
+<nav class="sidebar">
+  <span class="nav-group-title">Fundamentos</span>
+  <a class="nav-link active" href="#s1"><span class="nav-num">01</span> Introdução</a>
+  <a class="nav-link" href="#s2"><span class="nav-num">02</span> Instalação</a>
+  <hr class="nav-hr">
+  <span class="nav-group-title">Navigators</span>
+  <a class="nav-link" href="#s3"><span class="nav-num">03</span> Stack Navigator</a>
+  <a class="nav-link" href="#s4"><span class="nav-num">04</span> Tab Navigator</a>
+  <a class="nav-link" href="#s5"><span class="nav-num">05</span> Drawer Navigator</a>
+  <a class="nav-link" href="#s6"><span class="nav-num">06</span> Passando Parâmetros</a>
+</nav>
+
+<main class="content">
+
+<!-- ── S01 ── -->
+<section class="section" id="s1">
+  <div class="section-label">Seção 01</div>
+  <h2>Introdução à Navegação</h2>
+  <p class="section-intro">
+    React Navigation é a biblioteca oficial e mais usada para gerenciar a navegação entre
+    telas em aplicativos React Native. Ela simula os padrões de navegação nativos de iOS e
+    Android — incluindo gestos, animações e o botão de voltar — de forma totalmente em JavaScript.
+  </p>
+
+  <h3>Tipos de navegação</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">📚</div>
+      <h4>Stack Navigator</h4>
+      <p>Telas empilhadas. Cada nova tela é colocada "em cima" da anterior. Botão de voltar remove a tela do topo.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗂️</div>
+      <h4>Tab Navigator</h4>
+      <p>Abas na parte inferior (ou superior). Permite alternar entre seções do app rapidamente.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">☰</div>
+      <h4>Drawer Navigator</h4>
+      <p>Menu lateral que desliza da esquerda. Comum em apps com muitas seções secundárias.</p>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-title">ℹ️ Navigators podem ser combinados</div>
+    Apps reais geralmente combinam os três tipos. Por exemplo: um Tab Navigator com 3 abas,
+    onde cada aba tem seu próprio Stack Navigator — permitindo navegar para detalhes dentro
+    de cada seção sem sair da aba ativa. Isso é chamado de <strong>nested navigators</strong>.
+  </div>
+</section>
+
+
+<!-- ── S02 ── -->
+<section class="section" id="s2">
+  <div class="section-label">Seção 02</div>
+  <h2>Instalação e Configuração</h2>
+  <p class="section-intro">
+    O React Navigation é modular: você instala o núcleo e depois os pacotes específicos
+    de cada tipo de navegador que for usar.
+  </p>
+
+  <h3>Instalando os pacotes</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">terminal</span><span class="lang-badge">Shell</span></div>
+    <pre><code class="language-bash"># Núcleo do React Navigation
+npm install @react-navigation/native
+
+# Dependências nativas necessárias (com Expo)
+npx expo install react-native-screens react-native-safe-area-context
+
+# Stack Navigator
+npm install @react-navigation/native-stack
+
+# Tab Navigator (barra inferior)
+npm install @react-navigation/bottom-tabs
+
+# Drawer Navigator
+npm install @react-navigation/drawer
+npx expo install react-native-gesture-handler react-native-reanimated</code></pre>
+  </div>
+
+  <h3>Configuração obrigatória no App.js</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">App.js</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">import { NavigationContainer } from '@react-navigation/native';
+// NavigationContainer DEVE envolver toda a árvore de navegação
+// É o equivalente ao "roteador" do React Router no web
+
+export default function App() {
+  return (
+    &lt;NavigationContainer&gt;
+      {/* Aqui ficam os navigators e telas */}
+    &lt;/NavigationContainer&gt;
+  );
+}</code></pre>
+  </div>
+</section>
+
+
+<!-- ── S03 ── -->
+<section class="section" id="s3">
+  <div class="section-label">Seção 03</div>
+  <h2>Stack Navigator</h2>
+  <p class="section-intro">
+    O Stack Navigator gerencia telas como uma <strong>pilha de cartas</strong>. Navegar para
+    uma nova tela empilha ela em cima. Voltar remove a tela do topo. É o padrão de navegação
+    mais comum em apps móveis.
+  </p>
+
+  <h3>Criando um Stack básico</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">App.js</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+// Importa as telas
+import TelaHome from './src/screens/TelaHome';
+import TelaDetalhes from './src/screens/TelaDetalhes';
+
+const Stack = createNativeStackNavigator();
+// Stack.Navigator = o container das telas
+// Stack.Screen    = cada tela individual
+
+export default function App() {
+  return (
+    &lt;NavigationContainer&gt;
+      &lt;Stack.Navigator
+        initialRouteName="Home"   // Tela exibida ao abrir o app
+        screenOptions={{
+          headerStyle: { backgroundColor: '#0d1117' },
+          headerTintColor: '#e6edf3',
+          headerTitleStyle: { fontWeight: 'bold' },
+        }}
+      &gt;
+        &lt;Stack.Screen
+          name="Home"               // Identificador único da rota
+          component={TelaHome}      // Componente que será renderizado
+          options={{ title: 'Início' }} // Título exibido no header
+        /&gt;
+        &lt;Stack.Screen
+          name="Detalhes"
+          component={TelaDetalhes}
+          options={{ title: 'Detalhes do Item' }}
+        /&gt;
+      &lt;/Stack.Navigator&gt;
+    &lt;/NavigationContainer&gt;
+  );
+}</code></pre>
+  </div>
+
+  <h3>Navegando entre telas</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">src/screens/TelaHome.js</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+
+// O React Navigation injeta automaticamente a prop "navigation"
+// em todos os componentes registrados no Stack.Screen
+export default function TelaHome({ navigation }) {
+
+  return (
+    &lt;View style={styles.container}&gt;
+      &lt;Text style={styles.titulo}&gt;Tela Home&lt;/Text&gt;
+
+      {/* navigate: vai para a tela sem duplicar se já estiver na pilha */}
+      &lt;TouchableOpacity
+        style={styles.btn}
+        onPress={() =&gt; navigation.navigate('Detalhes')}
+      &gt;
+        &lt;Text style={styles.btnText}&gt;Ver Detalhes&lt;/Text&gt;
+      &lt;/TouchableOpacity&gt;
+
+      {/* push: sempre empilha uma nova instância, mesmo se já existe */}
+      &lt;TouchableOpacity onPress={() =&gt; navigation.push('Detalhes')}&gt;
+        &lt;Text&gt;Push Detalhes&lt;/Text&gt;
+      &lt;/TouchableOpacity&gt;
+
+      {/* goBack: volta para a tela anterior */}
+      &lt;TouchableOpacity onPress={() =&gt; navigation.goBack()}&gt;
+        &lt;Text&gt;Voltar&lt;/Text&gt;
+      &lt;/TouchableOpacity&gt;
+
+      {/* popToTop: volta direto para a primeira tela da pilha */}
+      &lt;TouchableOpacity onPress={() =&gt; navigation.popToTop()}&gt;
+        &lt;Text&gt;Início da pilha&lt;/Text&gt;
+      &lt;/TouchableOpacity&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+  </div>
+</section>
+
+
+<!-- ── S04 ── -->
+<section class="section" id="s4">
+  <div class="section-label">Seção 04</div>
+  <h2>Tab Navigator</h2>
+  <p class="section-intro">
+    O Bottom Tab Navigator cria uma barra de abas na parte inferior da tela — o padrão
+    de navegação mais reconhecível em apps como Instagram, Twitter e WhatsApp.
+  </p>
+
+  <h3>Criando abas na parte inferior</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">App.js</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+
+import TelaHome from './src/screens/TelaHome';
+import TelaBusca from './src/screens/TelaBusca';
+import TelaPerfil from './src/screens/TelaPerfil';
+
+const Tab = createBottomTabNavigator();
+
+export default function App() {
+  return (
+    &lt;NavigationContainer&gt;
+      &lt;Tab.Navigator
+        screenOptions={({ route }) =&gt; ({
+          // Ícones dinâmicos por aba (usando emojis como exemplo)
+          tabBarIcon: ({ color, size }) =&gt; {
+            const icones = {
+              Home: '🏠',
+              Busca: '🔍',
+              Perfil: '👤',
+            };
+            return (
+              &lt;Text style={{ fontSize: size, color }}&gt;
+                {icones[route.name]}
+              &lt;/Text&gt;
+            );
+          },
+          tabBarActiveTintColor: '#dc2626',    // Cor da aba ativa
+          tabBarInactiveTintColor: '#8b949e',  // Cor das inativas
+          tabBarStyle: {
+            backgroundColor: '#161b22',
+            borderTopColor: '#30363d',
+          },
+        })}
+      &gt;
+        &lt;Tab.Screen name="Home" component={TelaHome} /&gt;
+        &lt;Tab.Screen name="Busca" component={TelaBusca} /&gt;
+        &lt;Tab.Screen name="Perfil" component={TelaPerfil} /&gt;
+      &lt;/Tab.Navigator&gt;
+    &lt;/NavigationContainer&gt;
+  );
+}</code></pre>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-title">💡 Usando ícones vetoriais</div>
+    Em projetos reais, use a biblioteca <code>@expo/vector-icons</code> para ícones SVG de alta qualidade:
+    <code>import { Ionicons } from '@expo/vector-icons'</code>.
+    Ela já vem inclusa no Expo SDK e oferece milhares de ícones do Ionicons, Material e FontAwesome.
+  </div>
+</section>
+
+
+<!-- ── S05 ── -->
+<section class="section" id="s5">
+  <div class="section-label">Seção 05</div>
+  <h2>Drawer Navigator</h2>
+  <p class="section-intro">
+    O Drawer Navigator cria um menu lateral que desliza da borda esquerda da tela.
+    É ideal para apps com muitas seções onde as abas inferiores seriam insuficientes.
+  </p>
+
+  <div class="code-block">
+    <div class="code-header"><span class="filename">App.js</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">import { NavigationContainer } from '@react-navigation/native';
+import { createDrawerNavigator } from '@react-navigation/drawer';
+
+import TelaHome from './src/screens/TelaHome';
+import TelaConfig from './src/screens/TelaConfig';
+import TelaSobre from './src/screens/TelaSobre';
+
+const Drawer = createDrawerNavigator();
+
+export default function App() {
+  return (
+    &lt;NavigationContainer&gt;
+      &lt;Drawer.Navigator
+        initialRouteName="Home"
+        screenOptions={{
+          drawerStyle: {
+            backgroundColor: '#161b22',
+            width: 240,
+          },
+          drawerActiveTintColor: '#dc2626',
+          drawerInactiveTintColor: '#8b949e',
+          drawerLabelStyle: { fontSize: 14 },
+          headerStyle: { backgroundColor: '#161b22' },
+          headerTintColor: '#e6edf3',
+        }}
+      &gt;
+        &lt;Drawer.Screen name="Home" component={TelaHome} options={{ drawerLabel: '🏠 Início' }} /&gt;
+        &lt;Drawer.Screen name="Config" component={TelaConfig} options={{ drawerLabel: '⚙️ Configurações' }} /&gt;
+        &lt;Drawer.Screen name="Sobre" component={TelaSobre} options={{ drawerLabel: 'ℹ️ Sobre' }} /&gt;
+      &lt;/Drawer.Navigator&gt;
+    &lt;/NavigationContainer&gt;
+  );
+}
+
+// ─── Abrindo o drawer de dentro de uma tela ──────────────────────
+function TelaHome({ navigation }) {
+  return (
+    &lt;TouchableOpacity onPress={() =&gt; navigation.openDrawer()}&gt;
+      &lt;Text&gt;☰ Abrir Menu&lt;/Text&gt;
+    &lt;/TouchableOpacity&gt;
+  );
+}</code></pre>
+  </div>
+</section>
+
+
+<!-- ── S06 ── -->
+<section class="section" id="s6">
+  <div class="section-label">Seção 06</div>
+  <h2>Passando Parâmetros Entre Telas</h2>
+  <p class="section-intro">
+    Navegar entre telas raramente é suficiente — geralmente precisamos enviar dados junto:
+    o ID de um produto, os dados de um usuário selecionado, ou o resultado de uma ação.
+    O React Navigation resolve isso com <strong>route params</strong>.
+  </p>
+
+  <h3>Enviando parâmetros</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">TelaLista.js — enviando</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">export default function TelaLista({ navigation }) {
+  const produtos = [
+    { id: 1, nome: 'Notebook', preco: 3500 },
+    { id: 2, nome: 'Smartphone', preco: 1800 },
+    { id: 3, nome: 'Tablet', preco: 2200 },
+  ];
+
+  return (
+    &lt;FlatList
+      data={produtos}
+      keyExtractor={item =&gt; item.id.toString()}
+      renderItem={({ item }) =&gt; (
+        &lt;TouchableOpacity
+          onPress={() =&gt; navigation.navigate('Detalhes', {
+            // Segundo argumento: objeto com os parâmetros
+            produtoId: item.id,
+            nomeProduto: item.nome,
+            preco: item.preco,
+          })}
+        &gt;
+          &lt;Text&gt;{item.nome}&lt;/Text&gt;
+        &lt;/TouchableOpacity&gt;
+      )}
+    /&gt;
+  );
+}</code></pre>
+  </div>
+
+  <h3>Recebendo parâmetros</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">TelaDetalhes.js — recebendo</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">import { View, Text, StyleSheet } from 'react-native';
+
+// route.params contém os parâmetros enviados pela tela anterior
+export default function TelaDetalhes({ route, navigation }) {
+  const { produtoId, nomeProduto, preco } = route.params;
+  // Desestrutura os parâmetros recebidos
+
+  // Também é possível atualizar o título do header dinamicamente
+  navigation.setOptions({ title: nomeProduto });
+
+  return (
+    &lt;View style={styles.container}&gt;
+      &lt;Text style={styles.id}&gt;ID: #{produtoId}&lt;/Text&gt;
+      &lt;Text style={styles.nome}&gt;{nomeProduto}&lt;/Text&gt;
+      &lt;Text style={styles.preco}&gt;R$ {preco.toFixed(2)}&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+  </div>
+
+  <h3>Retornando dados para a tela anterior</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">Padrão callback via navigate</span><span class="lang-badge">JavaScript</span></div>
+    <pre><code class="language-javascript">// TelaA.js — envia uma função de callback como parâmetro
+navigation.navigate('TelaB', {
+  aoSelecionar: (itemSelecionado) => {
+    console.log('Usuário selecionou:', itemSelecionado);
+    // Atualiza estado na TelaA com o que foi selecionado na TelaB
+    setItemEscolhido(itemSelecionado);
+  },
+});
+
+// TelaB.js — chama o callback ao fazer a seleção
+const { aoSelecionar } = route.params;
+
+&lt;TouchableOpacity onPress={() =&gt; {
+  aoSelecionar({ id: 5, nome: 'Item escolhido' });
+  navigation.goBack(); // Volta para a TelaA
+}}&gt;
+  &lt;Text&gt;Selecionar este item&lt;/Text&gt;
+&lt;/TouchableOpacity&gt;</code></pre>
+  </div>
+
+  <h3>Referência de métodos de navegação</h3>
+  <table class="mtable">
+    <thead><tr><th>Método</th><th>Comportamento</th></tr></thead>
+    <tbody>
+      <tr><td>navigate('Rota')</td><td>Vai para a rota. Se já está na pilha, não duplica.</td></tr>
+      <tr><td>push('Rota')</td><td>Sempre empilha uma nova instância da rota.</td></tr>
+      <tr><td>goBack()</td><td>Volta para a tela anterior na pilha.</td></tr>
+      <tr><td>popToTop()</td><td>Volta direto para a primeira tela da pilha.</td></tr>
+      <tr><td>replace('Rota')</td><td>Substitui a tela atual sem criar histórico.</td></tr>
+      <tr><td>reset({...})</td><td>Redefine o estado de navegação completo (útil após login).</td></tr>
+      <tr><td>openDrawer()</td><td>Abre o menu lateral (Drawer Navigator).</td></tr>
+      <tr><td>setOptions({...})</td><td>Atualiza opções da tela atual em tempo de execução.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip">
+    <div class="callout-title">🚀 Próximos passos</div>
+    Com a navegação configurada, o próximo passo é conectar seu app ao mundo real consumindo
+    dados de <strong>APIs REST</strong>. A <strong>Apostila 04</strong> cobre Fetch, Axios,
+    async/await e tratamento de loading e erros na interface.
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer class="site-footer">
+  <span>Apostila 03 — Navegação com React Navigation &nbsp;·&nbsp; Dispositivos Móveis</span>
+  <span>Desenvolvido por <span class="accent">William Firmino</span></span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => { hljs.highlightAll(); });
+  const sections = document.querySelectorAll('.section[id]');
+  const navLinks = document.querySelectorAll('.nav-link[href^="#"]');
+  const obs = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => { l.classList.remove('active'); if (l.getAttribute('href') === `#${e.target.id}`) l.classList.add('active'); });
+      }
+    }), { rootMargin: '-20% 0px -70% 0px', threshold: 0 }
+  );
+  sections.forEach(s => obs.observe(s));
+
+  const sidebarToggleBtn = document.getElementById('sidebarToggle');
+  const sidebarEl = document.querySelector('.sidebar');
+  function applySidebar(collapsed) {
+    sidebarEl.classList.toggle('collapsed', collapsed);
+    sidebarToggleBtn.textContent = collapsed ? '☰' : '✕';
+    sidebarToggleBtn.title = collapsed ? 'Mostrar menu lateral' : 'Fechar menu lateral';
+  }
+  applySidebar(localStorage.getItem('sidebar-mob') === 'true');
+  sidebarToggleBtn.addEventListener('click', () => {
+    const isCollapsed = sidebarEl.classList.contains('collapsed');
+    localStorage.setItem('sidebar-mob', String(!isCollapsed));
+    applySidebar(!isCollapsed);
+  });
+</script>
+</body>
+</html>

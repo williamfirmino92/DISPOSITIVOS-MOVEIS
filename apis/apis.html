@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apostila 04 — Consumo de APIs REST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0d1117; --sidebar-bg: #161b22; --surface: #21262d;
+      --border: #30363d; --accent: #dc2626; --accent-hover: #b91c1c;
+      --green: #16a34a; --blue: #3b82f6; --yellow: #f1e05a;
+      --text: #e6edf3; --text-muted: #8b949e;
+      --font-mono: 'Space Mono', monospace; --font-sans: 'Inter', sans-serif;
+      --sidebar-w: 285px; --header-h: 62px;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 15px; line-height: 1.75; }
+    a { color: inherit; text-decoration: none; }
+    p { color: var(--text-muted); margin-bottom: 14px; line-height: 1.85; }
+    strong { color: var(--text); font-weight: 600; }
+    .site-header { position: sticky; top: 0; z-index: 200; height: var(--header-h); background: var(--sidebar-bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; padding: 0 32px; }
+    .site-header .badge { background: var(--accent); color: #fff; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; flex-shrink: 0; }
+    .site-header h1 { font-family: var(--font-mono); font-size: 15px; font-weight: 400; color: var(--text-muted); }
+    .site-header h1 strong { color: var(--text); }
+    .header-tags { margin-left: auto; display: flex; gap: 8px; }
+    .htag { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); padding: 3px 10px; border-radius: 4px; }
+    .back-link { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); background: var(--surface); border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px; transition: border-color .15s, color .15s; flex-shrink: 0; }
+    .back-link:hover { color: var(--accent); border-color: rgba(220,38,38,.3); }
+    .layout { display: flex; min-height: calc(100vh - var(--header-h)); }
+    .sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--sidebar-bg); border-right: 1px solid var(--border); position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); overflow-y: auto; padding: 20px 0 40px; }
+    .sidebar::-webkit-scrollbar { width: 3px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .nav-group-title { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1.8px; color: var(--text-muted); padding: 16px 20px 6px; opacity: .6; }
+    .nav-link { display: flex; align-items: center; gap: 10px; padding: 7px 20px; font-size: 13px; color: var(--text-muted); border-left: 3px solid transparent; transition: all .15s ease; }
+    .nav-link:hover { color: var(--text); background: rgba(255,255,255,.04); border-left-color: var(--border); }
+    .nav-link.active { color: var(--text); border-left-color: var(--accent); background: rgba(220,38,38,.08); }
+    .nav-link .nav-num { font-family: var(--font-mono); font-size: 10px; color: var(--accent); opacity: .7; width: 20px; flex-shrink: 0; }
+    .nav-link.active .nav-num { opacity: 1; }
+    .nav-hr { border: none; border-top: 1px solid var(--border); margin: 10px 0; opacity: .5; }
+    .content { flex: 1; padding: 52px 72px 80px; max-width: 880px; }
+    .section { margin-bottom: 88px; scroll-margin-top: calc(var(--header-h) + 20px); }
+    .section-label { font-family: var(--font-mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+    .section > h2 { font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .section-intro { color: var(--text-muted); font-size: 15px; line-height: 1.9; margin-bottom: 36px; max-width: 720px; }
+    h3 { font-family: var(--font-sans); font-size: 17px; font-weight: 600; color: var(--text); margin: 36px 0 10px; display: flex; align-items: center; gap: 8px; }
+    h3::before { content: ''; display: inline-block; width: 3px; height: 18px; background: var(--accent); border-radius: 2px; flex-shrink: 0; }
+    code:not(pre code) { background: var(--surface); color: var(--yellow); padding: 2px 7px; border-radius: 4px; font-family: var(--font-mono); font-size: 12.5px; border: 1px solid var(--border); }
+    .code-block { background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 18px 0 28px; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .code-header .filename { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 7px; }
+    .code-header .filename::before { content: '●'; color: var(--accent); font-size: 8px; }
+    .lang-badge { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; padding: 2px 8px; border-radius: 4px; background: var(--border); color: var(--text-muted); }
+    .code-block pre { margin: 0; padding: 22px 20px; overflow-x: auto; }
+    .code-block pre code { font-family: var(--font-mono) !important; font-size: 12.5px !important; line-height: 1.85 !important; background: transparent !important; padding: 0 !important; border: none !important; color: inherit !important; }
+    .callout { border-radius: 8px; padding: 14px 18px; margin: 18px 0; border-left: 3px solid; font-size: 13.5px; line-height: 1.75; }
+    .callout-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 7px; }
+    .callout.tip  { background: rgba(22,163,74,.07);  border-color: var(--green); color: #bbf7d0; }
+    .callout.info { background: rgba(59,130,246,.07); border-color: var(--blue);  color: #bfdbfe; }
+    .callout.warn { background: rgba(234,179,8,.07);  border-color: #ca8a04;      color: #fef08a; }
+    .callout.red  { background: rgba(220,38,38,.07);  border-color: var(--accent); color: #fecaca; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 18px 16px; transition: border-color .2s; }
+    .card:hover { border-color: var(--accent); }
+    .card-icon { font-size: 22px; margin-bottom: 10px; }
+    .card h4 { font-family: var(--font-mono); font-size: 12.5px; color: var(--text); margin: 0 0 6px; }
+    .card p { font-size: 12.5px; margin: 0; color: var(--text-muted); line-height: 1.6; }
+    .mtable { width: 100%; border-collapse: collapse; font-size: 13px; margin: 16px 0 28px; }
+    .mtable thead th { background: var(--surface); color: var(--text); padding: 11px 16px; text-align: left; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+    .mtable tbody td { padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-muted); vertical-align: top; }
+    .mtable tbody td:first-child { font-family: var(--font-mono); color: var(--yellow); font-size: 12.5px; }
+    .mtable tbody tr:hover td { background: rgba(255,255,255,.02); }
+    .site-footer { background: var(--sidebar-bg); border-top: 1px solid var(--border); padding: 28px 72px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+    .site-footer .accent { color: var(--accent); }
+    ::-webkit-scrollbar { width: 8px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    @media (max-width: 900px) { .sidebar { display: none; } .content { padding: 32px 24px 60px; } .site-header { padding: 0 20px; } .header-tags { display: none; } .site-footer { padding: 24px; } }
+
+    /* ── SIDEBAR TOGGLE ── */
+    .sidebar-toggle {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); cursor: pointer; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s, color .15s, border-color .15s; flex-shrink: 0;
+    }
+    .sidebar-toggle:hover { background: rgba(220,38,38,.1); color: var(--accent); border-color: rgba(220,38,38,.3); }
+    .sidebar { transition: width 0.25s ease, padding 0.25s ease; }
+    .sidebar.collapsed { width: 0; padding: 0; overflow: hidden; border: none; }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <span class="badge">Apostila 04</span>
+  <h1><strong>Consumo de APIs REST</strong> &nbsp;—&nbsp; Dispositivos Móveis</h1>
+  <div class="header-tags">
+    <span class="htag">fetch</span>
+    <span class="htag">axios</span>
+    <span class="htag">async/await</span>
+  </div>
+  <button class="sidebar-toggle" id="sidebarToggle" title="Alternar menu lateral">☰</button>
+  <a class="back-link" href="../index.html">← Voltar</a>
+</header>
+
+<div class="layout">
+
+<nav class="sidebar">
+  <span class="nav-group-title">Fundamentos</span>
+  <a class="nav-link active" href="#s1"><span class="nav-num">01</span> O que é uma API REST?</a>
+  <a class="nav-link" href="#s2"><span class="nav-num">02</span> Fetch API</a>
+  <a class="nav-link" href="#s3"><span class="nav-num">03</span> Axios</a>
+  <hr class="nav-hr">
+  <span class="nav-group-title">Na Prática</span>
+  <a class="nav-link" href="#s4"><span class="nav-num">04</span> async / await</a>
+  <a class="nav-link" href="#s5"><span class="nav-num">05</span> Loading e Feedback Visual</a>
+</nav>
+
+<main class="content">
+
+<!-- ── S01 ── -->
+<section class="section" id="s1">
+  <div class="section-label">Seção 01</div>
+  <h2>O que é uma API REST?</h2>
+  <p class="section-intro">
+    Uma <strong>API REST</strong> (Application Programming Interface — Representational State Transfer)
+    é uma interface que permite que seu aplicativo se comunique com um servidor remoto via HTTP —
+    buscando dados, enviando informações, atualizando e deletando registros.
+  </p>
+
+  <h3>Os verbos HTTP</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">📥</div>
+      <h4>GET</h4>
+      <p>Busca dados. Não altera nada no servidor. Usado para listar e exibir informações.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📤</div>
+      <h4>POST</h4>
+      <p>Cria um novo recurso no servidor. Envia dados no corpo da requisição.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">✏️</div>
+      <h4>PUT / PATCH</h4>
+      <p>Atualiza um recurso existente. PUT substitui tudo; PATCH atualiza parcialmente.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗑️</div>
+      <h4>DELETE</h4>
+      <p>Remove um recurso do servidor pelo seu identificador.</p>
+    </div>
+  </div>
+
+  <h3>Códigos de status HTTP</h3>
+  <table class="mtable">
+    <thead><tr><th>Código</th><th>Significado</th><th>Quando ocorre</th></tr></thead>
+    <tbody>
+      <tr><td>200 OK</td><td>Sucesso</td><td>GET com dados retornados</td></tr>
+      <tr><td>201 Created</td><td>Criado com sucesso</td><td>POST que criou um recurso</td></tr>
+      <tr><td>400 Bad Request</td><td>Requisição inválida</td><td>Dados enviados incorretos</td></tr>
+      <tr><td>401 Unauthorized</td><td>Não autenticado</td><td>Token ausente ou inválido</td></tr>
+      <tr><td>403 Forbidden</td><td>Sem permissão</td><td>Token válido, mas sem acesso</td></tr>
+      <tr><td>404 Not Found</td><td>Não encontrado</td><td>Recurso não existe no servidor</td></tr>
+      <tr><td>500 Server Error</td><td>Erro interno</td><td>Bug no servidor</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <div class="callout-title">ℹ️ API pública para praticar</div>
+    Durante os exemplos desta apostila usaremos a <strong>JSONPlaceholder</strong>
+    (<code>https://jsonplaceholder.typicode.com</code>) — uma API REST gratuita e pública
+    com rotas prontas para posts, usuários, comentários e tarefas. Ideal para aprendizado.
+  </div>
+</section>
+
+
+<!-- ── S02 ── -->
+<section class="section" id="s2">
+  <div class="section-label">Seção 02</div>
+  <h2>Fetch API</h2>
+  <p class="section-intro">
+    O <code>fetch</code> é a função nativa do JavaScript para fazer requisições HTTP.
+    Está disponível no React Native sem instalar nada. Retorna uma <strong>Promise</strong>
+    que resolve com a resposta do servidor.
+  </p>
+
+  <h3>GET — buscando dados</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">fetch — GET básico</span><span class="lang-badge">JavaScript</span></div>
+    <pre><code class="language-javascript">// ─── COM .then() ─────────────────────────────────────────────────
+fetch('https://jsonplaceholder.typicode.com/posts')
+  .then(resposta => {
+    // "resposta" é o objeto Response — ainda não tem os dados em si
+    // É preciso chamar .json() para extrair o corpo como objeto JS
+    return resposta.json();
+  })
+  .then(dados => {
+    console.log(dados); // Array de posts
+  })
+  .catch(erro => {
+    console.error('Falha na requisição:', erro);
+    // .catch só pega erros de REDE (sem conexão, timeout)
+    // Respostas 4xx/5xx NÃO vão para o .catch — são "sucesso" do fetch
+  });
+
+// ─── ATENÇÃO: erro de status não vai para .catch ─────────────────
+fetch('https://jsonplaceholder.typicode.com/posts/999')
+  .then(resposta => {
+    if (!resposta.ok) {
+      // resposta.ok = true quando status está entre 200-299
+      throw new Error(`HTTP ${resposta.status}`);
+    }
+    return resposta.json();
+  })
+  .then(dados => console.log(dados))
+  .catch(erro => console.error(erro)); // Agora sim captura 404</code></pre>
+  </div>
+
+  <h3>POST — enviando dados</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">fetch — POST</span><span class="lang-badge">JavaScript</span></div>
+    <pre><code class="language-javascript">const novoPost = {
+  title: 'Aprendendo React Native',
+  body: 'APIs são fundamentais para apps modernos.',
+  userId: 1,
+};
+
+fetch('https://jsonplaceholder.typicode.com/posts', {
+  method: 'POST',                          // Define o verbo HTTP
+  headers: {
+    'Content-Type': 'application/json',    // Informa que o corpo é JSON
+    'Authorization': 'Bearer meu-token',   // Token de autenticação (quando necessário)
+  },
+  body: JSON.stringify(novoPost),          // Converte objeto JS para string JSON
+})
+  .then(res => res.json())
+  .then(criado => console.log('Post criado:', criado))
+  .catch(erro => console.error(erro));</code></pre>
+  </div>
+</section>
+
+
+<!-- ── S03 ── -->
+<section class="section" id="s3">
+  <div class="section-label">Seção 03</div>
+  <h2>Axios</h2>
+  <p class="section-intro">
+    Axios é uma biblioteca HTTP popular que adiciona recursos úteis sobre o <code>fetch</code>:
+    converte JSON automaticamente, trata erros de status como exceções e facilita a criação
+    de instâncias configuradas com URL base e headers padrão.
+  </p>
+
+  <h3>Instalação e configuração</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">terminal</span><span class="lang-badge">Shell</span></div>
+    <pre><code class="language-bash">npm install axios</code></pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="filename">src/services/api.js — instância configurada</span><span class="lang-badge">JavaScript</span></div>
+    <pre><code class="language-javascript">import axios from 'axios';
+
+// Cria uma instância com configuração base
+// Evita repetir a URL base e headers em toda requisição
+const api = axios.create({
+  baseURL: 'https://jsonplaceholder.typicode.com',
+  timeout: 10000,   // Cancela a requisição após 10 segundos
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Interceptors: executados em TODA requisição/resposta
+api.interceptors.request.use(config => {
+  // Adiciona o token automaticamente em todas as requisições
+  const token = 'meu-token-aqui';
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+api.interceptors.response.use(
+  resposta => resposta,  // Deixa respostas de sucesso passarem
+  erro => {
+    if (erro.response?.status === 401) {
+      console.log('Sessão expirada — redirecione para o login');
+    }
+    return Promise.reject(erro);
+  }
+);
+
+export default api;</code></pre>
+  </div>
+
+  <h3>CRUD completo com Axios</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">src/services/postsService.js</span><span class="lang-badge">JavaScript</span></div>
+    <pre><code class="language-javascript">import api from './api';
+
+// GET — listar todos os posts
+export const listarPosts = () =>
+  api.get('/posts').then(res => res.data);
+  // res.data já é o objeto JS — Axios converte JSON automaticamente
+
+// GET — buscar um post específico
+export const buscarPost = (id) =>
+  api.get(`/posts/${id}`).then(res => res.data);
+
+// POST — criar novo post
+export const criarPost = (dados) =>
+  api.post('/posts', dados).then(res => res.data);
+
+// PUT — substituir post completo
+export const atualizarPost = (id, dados) =>
+  api.put(`/posts/${id}`, dados).then(res => res.data);
+
+// PATCH — atualizar campos específicos
+export const atualizarCampo = (id, campo) =>
+  api.patch(`/posts/${id}`, campo).then(res => res.data);
+
+// DELETE — remover post
+export const deletarPost = (id) =>
+  api.delete(`/posts/${id}`).then(res => res.data);</code></pre>
+  </div>
+
+  <h3>Fetch vs. Axios</h3>
+  <table class="mtable">
+    <thead><tr><th>Recurso</th><th>fetch</th><th>axios</th></tr></thead>
+    <tbody>
+      <tr><td>Instalação</td><td>Nativo (sem instalar)</td><td>npm install axios</td></tr>
+      <tr><td>Parse de JSON</td><td>Manual: <code>res.json()</code></td><td>Automático: <code>res.data</code></td></tr>
+      <tr><td>Erro em 4xx/5xx</td><td>Não lança exceção</td><td>Lança exceção automaticamente</td></tr>
+      <tr><td>Timeout</td><td>Requer AbortController</td><td>Configuração direta</td></tr>
+      <tr><td>Interceptors</td><td>Não tem</td><td>request e response</td></tr>
+      <tr><td>Instância base</td><td>Não tem</td><td>axios.create()</td></tr>
+    </tbody>
+  </table>
+</section>
+
+
+<!-- ── S04 ── -->
+<section class="section" id="s4">
+  <div class="section-label">Seção 04</div>
+  <h2>async / await</h2>
+  <p class="section-intro">
+    O <code>async/await</code> é uma sintaxe moderna do JavaScript que permite escrever
+    código assíncrono (com Promises) de forma linear e legível — como se fosse código
+    síncrono — sem o encadeamento de <code>.then()</code>.
+  </p>
+
+  <h3>Promise vs async/await — comparação</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">Comparação de sintaxe</span><span class="lang-badge">JavaScript</span></div>
+    <pre><code class="language-javascript">// ─── COM PROMISES (.then) ─────────────────────────────────────────
+function buscarComThen() {
+  fetch('https://jsonplaceholder.typicode.com/users/1')
+    .then(res => res.json())
+    .then(usuario => console.log(usuario.name))
+    .catch(err => console.error(err));
+}
+
+// ─── COM ASYNC/AWAIT ──────────────────────────────────────────────
+async function buscarComAwait() {
+  try {
+    const res = await fetch('https://jsonplaceholder.typicode.com/users/1');
+    // await "pausa" aqui até a Promise resolver — sem bloquear a UI
+    const usuario = await res.json();
+    console.log(usuario.name);
+  } catch (err) {
+    // try/catch substitui o .catch() — mais familiar e estruturado
+    console.error(err);
+  }
+}
+
+// "async" antes da função sempre a transforma em uma função que retorna Promise
+// "await" só pode ser usado DENTRO de funções "async"</code></pre>
+  </div>
+
+  <h3>Componente completo com async/await</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">src/screens/TelaUsuarios.js</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">import { useState, useEffect } from 'react';
+import { View, Text, FlatList, ActivityIndicator,
+         TouchableOpacity, StyleSheet } from 'react-native';
+import api from '../services/api';
+
+export default function TelaUsuarios() {
+  const [usuarios, setUsuarios] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState(null);
+
+  useEffect(() => {
+    carregarUsuarios();
+  }, []);
+
+  const carregarUsuarios = async () => {
+    try {
+      setCarregando(true);
+      setErro(null);
+      const resposta = await api.get('/users');
+      setUsuarios(resposta.data);
+    } catch (e) {
+      setErro('Não foi possível carregar os usuários. Verifique sua conexão.');
+    } finally {
+      setCarregando(false); // Sempre para o loading, com sucesso ou falha
+    }
+  };
+
+  const deletarUsuario = async (id) => {
+    try {
+      await api.delete(`/users/${id}`);
+      // Remove o usuário da lista local sem refazer a requisição GET
+      setUsuarios(prev => prev.filter(u => u.id !== id));
+    } catch (e) {
+      setErro('Erro ao deletar usuário.');
+    }
+  };
+
+  // ─── ESTADOS DA INTERFACE ─────────────────────────────────────
+  if (carregando) {
+    return (
+      &lt;View style={styles.centro}&gt;
+        &lt;ActivityIndicator size="large" color="#dc2626" /&gt;
+        &lt;Text style={styles.textoMuted}&gt;Carregando usuários...&lt;/Text&gt;
+      &lt;/View&gt;
+    );
+  }
+
+  if (erro) {
+    return (
+      &lt;View style={styles.centro}&gt;
+        &lt;Text style={styles.textoErro}&gt;{erro}&lt;/Text&gt;
+        &lt;TouchableOpacity style={styles.btn} onPress={carregarUsuarios}&gt;
+          &lt;Text style={styles.btnText}&gt;Tentar novamente&lt;/Text&gt;
+        &lt;/TouchableOpacity&gt;
+      &lt;/View&gt;
+    );
+  }
+
+  return (
+    &lt;FlatList
+      data={usuarios}
+      keyExtractor={item =&gt; item.id.toString()}
+      contentContainerStyle={styles.lista}
+      renderItem={({ item }) =&gt; (
+        &lt;View style={styles.card}&gt;
+          &lt;View style={styles.info}&gt;
+            &lt;Text style={styles.nome}&gt;{item.name}&lt;/Text&gt;
+            &lt;Text style={styles.email}&gt;{item.email}&lt;/Text&gt;
+          &lt;/View&gt;
+          &lt;TouchableOpacity onPress={() =&gt; deletarUsuario(item.id)}&gt;
+            &lt;Text style={styles.deletar}&gt;✕&lt;/Text&gt;
+          &lt;/TouchableOpacity&gt;
+        &lt;/View&gt;
+      )}
+    /&gt;
+  );
+}</code></pre>
+  </div>
+</section>
+
+
+<!-- ── S05 ── -->
+<section class="section" id="s5">
+  <div class="section-label">Seção 05</div>
+  <h2>Loading e Feedback Visual</h2>
+  <p class="section-intro">
+    Uma boa experiência de usuário exige que o app comunique claramente o que está
+    acontecendo: quando está carregando, quando algo deu errado e quando uma ação
+    foi concluída com sucesso.
+  </p>
+
+  <h3>ActivityIndicator — spinner nativo</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">Spinner de loading</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">import { ActivityIndicator, View, Text } from 'react-native';
+
+// Spinner centralizado com texto de apoio
+function LoadingState() {
+  return (
+    &lt;View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 }}&gt;
+      &lt;ActivityIndicator
+        size="large"          // "small" | "large" | número (só Android)
+        color="#dc2626"       // Cor do spinner
+        animating={true}      // true = girando, false = escondido
+      /&gt;
+      &lt;Text style={{ color: '#8b949e', fontSize: 14 }}&gt;
+        Carregando...
+      &lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+  </div>
+
+  <h3>Estado de erro com retry</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">Tela de erro com botão de recarregar</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">function EstadoErro({ mensagem, aoTentarNovamente }) {
+  return (
+    &lt;View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32 }}&gt;
+      &lt;Text style={{ fontSize: 40, marginBottom: 16 }}&gt;⚠️&lt;/Text&gt;
+      &lt;Text style={{ color: '#fca5a5', fontSize: 16, textAlign: 'center', marginBottom: 24 }}&gt;
+        {mensagem}
+      &lt;/Text&gt;
+      &lt;TouchableOpacity
+        onPress={aoTentarNovamente}
+        style={{ backgroundColor: '#dc2626', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 }}
+      &gt;
+        &lt;Text style={{ color: '#fff', fontWeight: '600' }}&gt;Tentar novamente&lt;/Text&gt;
+      &lt;/TouchableOpacity&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+  </div>
+
+  <h3>Skeleton Loading — melhor experiência</h3>
+  <div class="code-block">
+    <div class="code-header"><span class="filename">Skeleton simples com Animated</span><span class="lang-badge">JSX</span></div>
+    <pre><code class="language-javascript">import { useEffect, useRef } from 'react';
+import { Animated, View, StyleSheet } from 'react-native';
+
+function SkeletonItem() {
+  const opacidade = useRef(new Animated.Value(0.3)).current;
+
+  useEffect(() => {
+    // Animação de pulso infinita
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacidade, { toValue: 1, duration: 700, useNativeDriver: true }),
+        Animated.timing(opacidade, { toValue: 0.3, duration: 700, useNativeDriver: true }),
+      ])
+    ).start();
+  }, []);
+
+  return (
+    &lt;Animated.View style={[styles.skeleton, { opacity: opacidade }]}&gt;
+      &lt;View style={styles.skeletonAvatar} /&gt;
+      &lt;View style={styles.skeletonTextos}&gt;
+        &lt;View style={[styles.skeletonLinha, { width: '70%' }]} /&gt;
+        &lt;View style={[styles.skeletonLinha, { width: '45%' }]} /&gt;
+      &lt;/View&gt;
+    &lt;/Animated.View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  skeleton: { flexDirection: 'row', gap: 12, padding: 16, alignItems: 'center' },
+  skeletonAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#30363d' },
+  skeletonTextos: { flex: 1, gap: 8 },
+  skeletonLinha: { height: 12, borderRadius: 6, backgroundColor: '#30363d' },
+});</code></pre>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-title">🚀 Próximos passos</div>
+    Com dados vindos de APIs, o próximo desafio é <strong>persistir dados localmente</strong>
+    no dispositivo — para que o app funcione mesmo sem internet e mantenha o estado do usuário
+    entre sessões. Isso é o tema da <strong>Apostila 05</strong>.
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer class="site-footer">
+  <span>Apostila 04 — Consumo de APIs REST &nbsp;·&nbsp; Dispositivos Móveis</span>
+  <span>Desenvolvido por <span class="accent">William Firmino</span></span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => { hljs.highlightAll(); });
+  const sections = document.querySelectorAll('.section[id]');
+  const navLinks = document.querySelectorAll('.nav-link[href^="#"]');
+  const obs = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => { l.classList.remove('active'); if (l.getAttribute('href') === `#${e.target.id}`) l.classList.add('active'); });
+      }
+    }), { rootMargin: '-20% 0px -70% 0px', threshold: 0 }
+  );
+  sections.forEach(s => obs.observe(s));
+
+  const sidebarToggleBtn = document.getElementById('sidebarToggle');
+  const sidebarEl = document.querySelector('.sidebar');
+  function applySidebar(collapsed) {
+    sidebarEl.classList.toggle('collapsed', collapsed);
+    sidebarToggleBtn.textContent = collapsed ? '☰' : '✕';
+    sidebarToggleBtn.title = collapsed ? 'Mostrar menu lateral' : 'Fechar menu lateral';
+  }
+  applySidebar(localStorage.getItem('sidebar-mob') === 'true');
+  sidebarToggleBtn.addEventListener('click', () => {
+    const isCollapsed = sidebarEl.classList.contains('collapsed');
+    localStorage.setItem('sidebar-mob', String(!isCollapsed));
+    applySidebar(!isCollapsed);
+  });
+</script>
+</body>
+</html>

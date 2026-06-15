@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programação para Dispositivos Móveis — ADS · Senac Rio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ─── RESET ────────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ─── VARIÁVEIS ─────────────────────────────────────────── */
+    :root {
+      --bg:           #0d1117;
+      --sidebar-bg:   #161b22;
+      --surface:      #21262d;
+      --border:       #30363d;
+      --accent:       #dc2626;
+      --accent-hover: #b91c1c;
+      --green:        #16a34a;
+      --blue:         #3b82f6;
+      --yellow:       #f1e05a;
+      --text:         #e6edf3;
+      --text-muted:   #8b949e;
+      --font-mono:    'Space Mono', monospace;
+      --font-sans:    'Inter', sans-serif;
+      --max-w:        960px;
+      --header-h:     62px;
+      --radius:       10px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── TOPBAR ────────────────────────────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      height: var(--header-h);
+      background: var(--sidebar-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 48px;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .topbar-brand .badge {
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .topbar-brand .brand-name {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .topbar-brand .brand-name strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .topbar-nav {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+    }
+
+    .topbar-nav a {
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+      border-radius: 6px;
+      transition: all .18s;
+      letter-spacing: .5px;
+    }
+
+    .topbar-nav a:hover {
+      color: var(--text);
+      background: rgba(255,255,255,.05);
+    }
+
+    .topbar-nav a.active {
+      color: var(--accent);
+      background: rgba(220,38,38,.08);
+    }
+
+    /* ─── HERO ──────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 80px 48px 72px;
+      background: var(--sidebar-bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 80% at 80% 50%, rgba(220,38,38,.06) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 60% at 10% 80%, rgba(59,130,246,.04) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      border: 1px solid rgba(220,38,38,.06);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      max-width: var(--max-w);
+      margin: 0 auto;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .hero h1 {
+      font-family: var(--font-mono);
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 18px;
+      letter-spacing: -.5px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 560px;
+      line-height: 1.85;
+      margin-bottom: 36px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .meta-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: .3px;
+    }
+
+    .meta-chip strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .meta-chip .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ─── CONTAINER ─────────────────────────────────────────── */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 48px 80px;
+    }
+
+    /* ─── SECTION LABELS ────────────────────────────────────── */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 56px 0 24px;
+    }
+
+    .section-label h2 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-title {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ─── INFO GRID ─────────────────────────────────────────── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .info-card {
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      transition: border-color .2s;
+    }
+
+    .info-card:hover {
+      border-color: rgba(220,38,38,.3);
+    }
+
+    .info-card h3 {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      opacity: .7;
+    }
+
+    .professor-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .professor-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .professor-info strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .professor-info span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .info-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .info-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .info-tag.accent {
+      border-color: rgba(220,38,38,.3);
+      background: rgba(220,38,38,.07);
+      color: #fca5a5;
+    }
+
+    .ementa-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ementa-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .ementa-list li::before {
+      content: '';
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      margin-top: 9px;
+    }
+
+    /* ─── MATERIAIS GRID ────────────────────────────────────── */
+    .materiais-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .apostila-card {
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color .2s, transform .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .apostila-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .25s ease;
+    }
+
+    .apostila-card:hover {
+      border-color: rgba(220,38,38,.35);
+      transform: translateY(-2px);
+    }
+
+    .apostila-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .card-mod {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      flex: 1;
+    }
+
+    .card-topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-topic {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 9px;
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-pages {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(220,38,38,.08);
+      border: 1px solid rgba(220,38,38,.25);
+      padding: 5px 12px;
+      border-radius: 6px;
+      transition: background .15s, color .15s;
+      letter-spacing: .3px;
+    }
+
+    .apostila-card:hover .card-cta {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Card avaliação */
+    .avaliacao-card .card-mod {
+      color: #a78bfa;
+    }
+
+    .avaliacao-card::before {
+      background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    }
+
+    .avaliacao-card:hover {
+      border-color: rgba(124,58,237,.35);
+    }
+
+    .avaliacao-cta {
+      color: #a78bfa !important;
+      background: rgba(124,58,237,.08) !important;
+      border-color: rgba(124,58,237,.25) !important;
+    }
+
+    .avaliacao-card:hover .avaliacao-cta {
+      background: #7c3aed !important;
+      color: #fff !important;
+      border-color: #7c3aed !important;
+    }
+
+    /* Card em breve */
+    .apostila-card.soon {
+      opacity: .5;
+      cursor: default;
+      pointer-events: none;
+      border-style: dashed;
+    }
+
+    .apostila-card.soon::before {
+      display: none;
+    }
+
+    .soon-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 4px;
+    }
+
+    /* Card placeholder */
+    .apostila-card.placeholder {
+      background: transparent;
+      border: 1px dashed var(--border);
+      box-shadow: none;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+      cursor: pointer;
+      opacity: .35;
+      transition: opacity .2s;
+    }
+
+    .apostila-card.placeholder:hover {
+      opacity: .6;
+      transform: none;
+    }
+
+    .placeholder-inner { text-align: center; }
+
+    .placeholder-inner .plus {
+      font-size: 26px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .placeholder-inner span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ─── CRONOGRAMA ────────────────────────────────────────── */
+    .cronograma {
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .cronograma-header {
+      display: grid;
+      grid-template-columns: 80px 1fr 160px 130px;
+      padding: 10px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cronograma-header span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      opacity: .6;
+    }
+
+    .cronograma-row {
+      display: grid;
+      grid-template-columns: 80px 1fr 160px 130px;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      transition: background .15s;
+    }
+
+    .cronograma-row:last-child { border-bottom: none; }
+
+    .cronograma-row:hover { background: rgba(255,255,255,.02); }
+
+    .crono-aula {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .crono-tema {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .crono-data {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .crono-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      width: fit-content;
+      letter-spacing: .3px;
+    }
+
+    .status-done {
+      background: rgba(22,163,74,.12);
+      color: #86efac;
+      border: 1px solid rgba(22,163,74,.25);
+    }
+
+    .status-current {
+      background: rgba(220,38,38,.1);
+      color: #fca5a5;
+      border: 1px solid rgba(220,38,38,.25);
+    }
+
+    .status-next {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-done::before   { content: '✓'; }
+    .status-current::before { content: '▶'; }
+    .status-next::before   { content: '○'; }
+
+    /* ─── RECURSOS ──────────────────────────────────────────── */
+    .recursos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .recurso-card {
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color .18s;
+    }
+
+    .recurso-card:hover {
+      border-color: rgba(220,38,38,.3);
+    }
+
+    .recurso-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .recurso-text strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .recurso-text span {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ─── FOOTER ────────────────────────────────────────────── */
+    footer {
+      background: var(--sidebar-bg);
+      border-top: 1px solid var(--border);
+      padding: 26px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    footer .accent { color: var(--accent); }
+
+    /* ─── SCROLLBAR ─────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 8px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ─── MOBILE ────────────────────────────────────────────── */
+    @media (max-width: 760px) {
+      .topbar { padding: 0 20px; }
+      .topbar-nav { display: none; }
+
+      .hero { padding: 48px 20px 44px; }
+
+      .container { padding: 0 20px 60px; }
+
+      .info-grid { grid-template-columns: 1fr; }
+
+      .cronograma-header,
+      .cronograma-row { grid-template-columns: 70px 1fr 1fr; }
+
+      .crono-data { display: none; }
+
+      .recursos-grid { grid-template-columns: 1fr; }
+
+      footer {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════ TOPBAR ══════════ -->
+  <header class="topbar">
+    <a class="topbar-brand" href="#">
+      <span class="badge">ADS · Senac Rio</span>
+      <span class="brand-name"><strong>Dispositivos Móveis</strong></span>
+    </a>
+    <nav class="topbar-nav">
+      <a href="#sobre">Sobre</a>
+      <a href="#materiais">Materiais</a>
+      <a href="#avaliacoes">Avaliações</a>
+      <a href="#cronograma">Cronograma</a>
+      <a href="#recursos">Recursos</a>
+    </nav>
+  </header>
+
+  <!-- ══════════ HERO ══════════ -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Análise e Desenvolvimento de Sistemas</div>
+      <h1>Programação para<br><em>Dispositivos Móveis</em></h1>
+      <p class="hero-desc">
+        Desenvolvimento de aplicações móveis multiplataforma com React Native — do ambiente de
+        desenvolvimento ao deploy de apps prontos para o mundo real.
+      </p>
+      <div class="hero-meta">
+        <div class="meta-chip">
+          <span class="dot"></span>
+          <span>Professor: <strong>William Firmino</strong></span>
+        </div>
+        <div class="meta-chip">
+          <span class="dot"></span>
+          <span>Curso: <strong>ADS — Manhã</strong></span>
+        </div>
+        <div class="meta-chip">
+          <span class="dot"></span>
+          <span>Semestre: <strong>2026.1</strong></span>
+        </div>
+        <div class="meta-chip">
+          <span class="dot"></span>
+          <span>Carga horária: <strong>80h</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ CONTAINER ══════════ -->
+  <div class="container">
+
+    <!-- ── Sobre ── -->
+    <div class="section-label" id="sobre">
+      <h2>Sobre a disciplina</h2>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>Professor responsável</h3>
+        <div class="professor-row">
+          <div class="professor-avatar">W</div>
+          <div class="professor-info">
+            <strong>William Firmino</strong>
+            <span>Faculdade de Tecnologia Senac Rio</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>Informações gerais</h3>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+          Curso de Análise e Desenvolvimento de Sistemas — Turno Manhã
+        </p>
+        <div class="info-tags">
+          <span class="info-tag">80h / semestre</span>
+          <span class="info-tag">React Native</span>
+          <span class="info-tag accent">2026.1</span>
+        </div>
+      </div>
+
+      <div class="info-card" style="grid-column: 1 / -1;">
+        <h3>Ementa</h3>
+        <ul class="ementa-list">
+          <li>Introdução ao desenvolvimento móvel e ecossistema React Native</li>
+          <li>Componentes, props, estado e ciclo de vida com Hooks</li>
+          <li>Navegação entre telas com React Navigation</li>
+          <li>Consumo de APIs REST e gerenciamento de dados assíncronos</li>
+          <li>Armazenamento local: AsyncStorage e SQLite</li>
+          <li>Acesso a recursos nativos: câmera, GPS e notificações</li>
+          <li>Publicação de aplicativos nas lojas Google Play e App Store</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ── Materiais ── -->
+    <div class="section-label" id="materiais">
+      <h2>Materiais da disciplina</h2>
+    </div>
+
+    <div class="materiais-grid">
+
+      <a class="apostila-card" href="./introducao/introducao.html">
+        <div class="card-mod">Apostila 01</div>
+        <div class="card-title">Introdução ao React Native</div>
+        <div class="card-desc">
+          Conceitos fundamentais do desenvolvimento móvel multiplataforma, configuração do ambiente
+          com Expo e criação do primeiro aplicativo do zero.
+        </div>
+        <div class="card-topics">
+          <span class="card-topic">Expo</span>
+          <span class="card-topic">JSX</span>
+          <span class="card-topic">componentes</span>
+          <span class="card-topic">StyleSheet</span>
+          <span class="card-topic">View & Text</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-pages">5 seções · React Native</span>
+          <span class="card-cta">Abrir →</span>
+        </div>
+      </a>
+
+      <a class="apostila-card" href="./hooks/hooks.html">
+        <div class="card-mod">Apostila 02</div>
+        <div class="card-title">Hooks e Gerenciamento de Estado</div>
+        <div class="card-desc">
+          useState, useEffect e useContext na prática — como controlar estado local, efeitos
+          colaterais e compartilhamento de dados entre componentes.
+        </div>
+        <div class="card-topics">
+          <span class="card-topic">useState</span>
+          <span class="card-topic">useEffect</span>
+          <span class="card-topic">useContext</span>
+          <span class="card-topic">re-render</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-pages">6 seções · React Native</span>
+          <span class="card-cta">Abrir →</span>
+        </div>
+      </a>
+
+      <a class="apostila-card" href="./navegacao/navegacao.html">
+        <div class="card-mod">Apostila 03</div>
+        <div class="card-title">Navegação com React Navigation</div>
+        <div class="card-desc">
+          Stack Navigator, Tab Navigator e Drawer Navigator — fluxos de telas profissionais para seus apps.
+        </div>
+        <div class="card-topics">
+          <span class="card-topic">Stack</span>
+          <span class="card-topic">Tab</span>
+          <span class="card-topic">Drawer</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-pages">6 seções · React Navigation</span>
+          <span class="card-cta">Abrir →</span>
+        </div>
+      </a>
+
+      <a class="apostila-card" href="./apis/apis.html">
+        <div class="card-mod">Apostila 04</div>
+        <div class="card-title">Consumo de APIs REST</div>
+        <div class="card-desc">
+          Fetch API, Axios e tratamento de dados assíncronos com async/await — integrando seu app
+          a serviços externos.
+        </div>
+        <div class="card-topics">
+          <span class="card-topic">fetch</span>
+          <span class="card-topic">axios</span>
+          <span class="card-topic">async/await</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-pages">5 seções · REST API</span>
+          <span class="card-cta">Abrir →</span>
+        </div>
+      </a>
+
+      <a class="apostila-card" href="./armazenamento/armazenamento.html">
+        <div class="card-mod">Apostila 05</div>
+        <div class="card-title">Armazenamento Local</div>
+        <div class="card-desc">
+          Persistência de dados no dispositivo com AsyncStorage e SQLite — salvando preferências,
+          cache e dados offline.
+        </div>
+        <div class="card-topics">
+          <span class="card-topic">AsyncStorage</span>
+          <span class="card-topic">SQLite</span>
+          <span class="card-topic">offline</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-pages">5 seções · Persistência</span>
+          <span class="card-cta">Abrir →</span>
+        </div>
+      </a>
+
+      <div class="apostila-card placeholder">
+        <div class="placeholder-inner">
+          <span class="plus">＋</span>
+          <span>Nova apostila<br>a caminho</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Avaliações ── -->
+    <div class="section-label" id="avaliacoes">
+      <h2>Atividades avaliativas</h2>
+    </div>
+
+    <div class="materiais-grid">
+
+      <a class="apostila-card avaliacao-card" href="./avaliacoes/projeto-app.html">
+        <div class="card-mod">Ciclo Avaliativo 1 · Projeto Prático</div>
+        <div class="card-title">App de Lista de Tarefas</div>
+        <div class="card-desc">
+          Desenvolva um aplicativo de gerenciamento de tarefas com React Native — com criação,
+          edição, exclusão e persistência local de dados. Entrega via GitHub.
+        </div>
+        <div class="card-topics">
+          <span class="card-topic">CRUD</span>
+          <span class="card-topic">AsyncStorage</span>
+          <span class="card-topic">FlatList</span>
+          <span class="card-topic">GitHub</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-pages">100 pts · React Native</span>
+          <span class="card-cta avaliacao-cta">Ver atividade →</span>
+        </div>
+      </a>
+
+      <a class="apostila-card avaliacao-card" href="./avaliacoes/projeto-final.html">
+        <div class="card-mod">Ciclo Avaliativo 2 · Projeto Final</div>
+        <div class="card-title">App Completo com API</div>
+        <div class="card-desc">
+          Construa um aplicativo completo integrando uma API pública, navegação entre telas,
+          armazenamento local e deploy no Expo Go. Apresentação em sala.
+        </div>
+        <div class="card-topics">
+          <span class="card-topic">API REST</span>
+          <span class="card-topic">Navegação</span>
+          <span class="card-topic">Expo Go</span>
+          <span class="card-topic">Apresentação</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-pages">150 pts · React Native</span>
+          <span class="card-cta avaliacao-cta">Ver atividade →</span>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- ── Cronograma ── -->
+    <div class="section-label" id="cronograma">
+      <h2>Cronograma</h2>
+    </div>
+
+    <div class="cronograma">
+      <div class="cronograma-header">
+        <span>Aula</span>
+        <span>Tema</span>
+        <span>Data</span>
+        <span>Status</span>
+      </div>
+
+      <div class="cronograma-row">
+        <span class="crono-aula">01</span>
+        <span class="crono-tema">Ecossistema mobile — nativo vs. multiplataforma e configuração do Expo</span>
+        <span class="crono-data">05/03/2026</span>
+        <span class="crono-status status-done">Concluída</span>
+      </div>
+      <div class="cronograma-row">
+        <span class="crono-aula">02</span>
+        <span class="crono-tema">Componentes essenciais — View, Text, Image e StyleSheet</span>
+        <span class="crono-data">12/03/2026</span>
+        <span class="crono-status status-done">Concluída</span>
+      </div>
+      <div class="cronograma-row">
+        <span class="crono-aula">03</span>
+        <span class="crono-tema">Props, estado e eventos — interatividade com TouchableOpacity</span>
+        <span class="crono-data">19/03/2026</span>
+        <span class="crono-status status-done">Concluída</span>
+      </div>
+      <div class="cronograma-row">
+        <span class="crono-aula">04</span>
+        <span class="crono-tema">Hooks — useState, useEffect e ciclo de vida de componentes</span>
+        <span class="crono-data">26/03/2026</span>
+        <span class="crono-status status-done">Concluída</span>
+      </div>
+      <div class="cronograma-row">
+        <span class="crono-aula">05</span>
+        <span class="crono-tema">Listas com FlatList e SectionList — renderização eficiente</span>
+        <span class="crono-data">02/04/2026</span>
+        <span class="crono-status status-done">Concluída</span>
+      </div>
+      <div class="cronograma-row">
+        <span class="crono-aula">06</span>
+        <span class="crono-tema">Navegação com React Navigation — Stack e Tab Navigator</span>
+        <span class="crono-data">09/04/2026</span>
+        <span class="crono-status status-current">Em andamento</span>
+      </div>
+      <div class="cronograma-row">
+        <span class="crono-aula">07</span>
+        <span class="crono-tema">Consumo de APIs REST com Fetch e Axios</span>
+        <span class="crono-data">16/04/2026</span>
+        <span class="crono-status status-next">Próxima</span>
+      </div>
+      <div class="cronograma-row">
+        <span class="crono-aula">08</span>
+        <span class="crono-tema">Armazenamento local com AsyncStorage</span>
+        <span class="crono-data">23/04/2026</span>
+        <span class="crono-status status-next">Aguardando</span>
+      </div>
+      <div class="cronograma-row">
+        <span class="crono-aula">09</span>
+        <span class="crono-tema">Recursos nativos — câmera, localização e notificações push</span>
+        <span class="crono-data">07/05/2026</span>
+        <span class="crono-status status-next">Aguardando</span>
+      </div>
+      <div class="cronograma-row">
+        <span class="crono-aula">10</span>
+        <span class="crono-tema">Apresentação dos projetos finais e publicação no Expo Go</span>
+        <span class="crono-data">14/05/2026</span>
+        <span class="crono-status status-next">Aguardando</span>
+      </div>
+    </div>
+
+    <!-- ── Recursos ── -->
+    <div class="section-label" id="recursos">
+      <h2>Recursos complementares</h2>
+    </div>
+
+    <div class="recursos-grid">
+      <a class="recurso-card" href="https://reactnative.dev/docs/getting-started" target="_blank">
+        <div class="recurso-icon">📱</div>
+        <div class="recurso-text">
+          <strong>Documentação do React Native</strong>
+          <span>Guia completo de componentes, APIs e tutoriais da biblioteca.</span>
+        </div>
+      </a>
+      <a class="recurso-card" href="https://docs.expo.dev/" target="_blank">
+        <div class="recurso-icon">🚀</div>
+        <div class="recurso-text">
+          <strong>Expo — Documentação</strong>
+          <span>SDK, EAS Build, deploy e acesso a recursos nativos sem código nativo.</span>
+        </div>
+      </a>
+      <a class="recurso-card" href="https://reactnavigation.org/docs/getting-started" target="_blank">
+        <div class="recurso-icon">🗺️</div>
+        <div class="recurso-text">
+          <strong>React Navigation</strong>
+          <span>Documentação oficial da biblioteca de navegação mais usada no ecossistema.</span>
+        </div>
+      </a>
+      <a class="recurso-card" href="https://snack.expo.dev/" target="_blank">
+        <div class="recurso-icon">▶️</div>
+        <div class="recurso-text">
+          <strong>Expo Snack — IDE Online</strong>
+          <span>Execute e compartilhe código React Native direto no navegador.</span>
+        </div>
+      </a>
+      <a class="recurso-card" href="https://code.visualstudio.com/" target="_blank">
+        <div class="recurso-icon">💻</div>
+        <div class="recurso-text">
+          <strong>Visual Studio Code</strong>
+          <span>Editor recomendado. Instale React Native Tools e ESLint para melhor experiência.</span>
+        </div>
+      </a>
+      <a class="recurso-card" href="https://www.youtube.com/results?search_query=react+native+para+iniciantes+2025" target="_blank">
+        <div class="recurso-icon">🎥</div>
+        <div class="recurso-text">
+          <strong>React Native — YouTube</strong>
+          <span>Vídeos em português cobrindo os fundamentos do React Native do zero ao deploy.</span>
+        </div>
+      </a>
+    </div>
+
+  </div><!-- /container -->
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer>
+    <span>Programação para Dispositivos Móveis &nbsp;·&nbsp; Análise e Desenvolvimento de Sistemas</span>
+    <span>Desenvolvido por <span class="accent">William Firmino</span> &nbsp;·&nbsp; Senac Rio 2026.1</span>
+  </footer>
+
+  <script>
+    const navLinks = document.querySelectorAll('.topbar-nav a');
+    const anchors  = ['sobre', 'materiais', 'avaliacoes', 'cronograma', 'recursos'];
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      anchors.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && window.scrollY >= el.parentElement.offsetTop - 120) current = id;
+      });
+      navLinks.forEach(a => {
+        const active = a.getAttribute('href') === '#' + current;
+        a.classList.toggle('active', active);
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apostila — Navegação com React Native</title>
+  <style>
+    :root {
+      --azul:       #2563eb;
+      --azul-claro: #eff6ff;
+      --verde:      #16a34a;
+      --verde-claro:#f0fdf4;
+      --amarelo:    #d97706;
+      --amarelo-claro:#fffbeb;
+      --cinza-bg:   #f8fafc;
+      --cinza-borda:#e2e8f0;
+      --texto:      #1e293b;
+      --subtexto:   #475569;
+      --code-bg:    #0f172a;
+      --code-texto: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--cinza-bg);
+      color: var(--texto);
+      line-height: 1.7;
+    }
+
+    /* ── CAPA ── */
+    .capa {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+      color: #fff;
+      padding: 72px 40px 60px;
+      text-align: center;
+    }
+    .capa .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .capa h1 { font-size: 2.6rem; font-weight: 800; margin-bottom: 12px; line-height: 1.2; }
+    .capa h2 { font-size: 1.15rem; font-weight: 400; opacity: 0.85; max-width: 540px; margin: 0 auto 32px; }
+    .capa .tags { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .capa .tag {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+
+    /* ── SUMÁRIO ── */
+    .sumario {
+      background: #fff;
+      border: 1px solid var(--cinza-borda);
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 48px;
+    }
+    .sumario h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--subtexto); margin-bottom: 16px; }
+    .sumario ol { padding-left: 20px; }
+    .sumario li { margin-bottom: 6px; }
+    .sumario a { color: var(--azul); text-decoration: none; font-size: 0.95rem; }
+    .sumario a:hover { text-decoration: underline; }
+
+    /* ── SEÇÃO ── */
+    .secao { margin-bottom: 64px; }
+    .secao-numero {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--azul);
+      margin-bottom: 6px;
+    }
+    .secao h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--texto);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--cinza-borda);
+    }
+    .secao p { color: var(--subtexto); margin-bottom: 16px; font-size: 0.97rem; }
+    .secao p strong { color: var(--texto); }
+
+    /* ── PASSO ── */
+    .passo {
+      background: #fff;
+      border: 1px solid var(--cinza-borda);
+      border-radius: 12px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+    .passo-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 24px;
+      background: var(--azul-claro);
+      border-bottom: 1px solid #bfdbfe;
+    }
+    .passo-num {
+      width: 32px; height: 32px;
+      background: var(--azul);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .passo-header h3 { font-size: 1rem; font-weight: 700; color: #1e3a8a; }
+    .passo-body { padding: 20px 24px; }
+    .passo-body p { color: var(--subtexto); margin-bottom: 12px; font-size: 0.94rem; }
+
+    /* ── CÓDIGO ── */
+    .codigo-bloco {
+      background: var(--code-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 16px 0;
+      border: 1px solid #1e293b;
+    }
+    .codigo-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+    .codigo-label span {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-family: 'Courier New', monospace;
+    }
+    .codigo-label .dots { display: flex; gap: 6px; }
+    .codigo-label .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #22c55e; }
+    pre {
+      padding: 20px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+    code {
+      font-family: 'Courier New', Consolas, monospace;
+      color: var(--code-texto);
+    }
+    .linha-cmd code { color: #86efac; }
+
+    /* Syntax highlight manual */
+    .kw  { color: #c084fc; }   /* keyword: import, export, function, return, const */
+    .fn  { color: #60a5fa; }   /* function name */
+    .str { color: #86efac; }   /* string */
+    .cm  { color: #64748b; font-style: italic; } /* comment */
+    .tag-jsx { color: #f472b6; }    /* JSX tag */
+    .attr { color: #fbbf24; }   /* attribute */
+    .num { color: #fb923c; }    /* number */
+
+    /* ── AVISO / DICA ── */
+    .dica {
+      display: flex;
+      gap: 12px;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 0.9rem;
+    }
+    .dica-info { background: var(--azul-claro); border: 1px solid #bfdbfe; }
+    .dica-ok   { background: var(--verde-claro); border: 1px solid #bbf7d0; }
+    .dica-warn { background: var(--amarelo-claro); border: 1px solid #fde68a; }
+    .dica-icon { font-size: 1.1rem; flex-shrink: 0; line-height: 1.5; }
+    .dica p { margin: 0; color: var(--texto); }
+
+    /* ── ESTRUTURA DE ARQUIVOS ── */
+    .arvore {
+      background: var(--code-bg);
+      border-radius: 10px;
+      padding: 20px 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      line-height: 2;
+      color: #94a3b8;
+      margin: 16px 0;
+    }
+    .arvore .pasta { color: #60a5fa; }
+    .arvore .arquivo { color: #e2e8f0; }
+    .arvore .destaque { color: #86efac; }
+
+    /* ── FLUXO ── */
+    .fluxo {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0;
+    }
+    .fluxo-box {
+      background: var(--azul-claro);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e3a8a;
+      font-family: 'Courier New', monospace;
+    }
+    .fluxo-seta { color: var(--azul); font-size: 1.2rem; font-weight: 700; }
+
+    /* ── TABELA ── */
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; }
+    th {
+      background: var(--azul);
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--cinza-borda); color: var(--subtexto); }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: var(--cinza-bg); }
+    td code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.82rem; color: var(--texto); }
+
+    /* ── RODAPÉ ── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--cinza-borda);
+      color: var(--subtexto);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+      .capa h1 { font-size: 1.8rem; }
+      .container { padding: 32px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CAPA -->
+<div class="capa">
+  <div class="badge">Apostila — React Native</div>
+  <h1>Navegacao com<br>React Navigation</h1>
+  <h2>Aprenda a criar um app com múltiplas telas usando Stack Navigator e componentes reutilizáveis.</h2>
+  <div class="tags">
+    <span class="tag">React Native</span>
+    <span class="tag">Expo</span>
+    <span class="tag">React Navigation</span>
+    <span class="tag">JavaScript</span>
+    <span class="tag">Componentes</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SUMÁRIO -->
+  <nav class="sumario">
+    <h3>Sumário</h3>
+    <ol>
+      <li><a href="#intro">O que vamos construir</a></li>
+      <li><a href="#pré-requisitos">Pré-requisitos</a></li>
+      <li><a href="#criando">Criando o projeto com Expo</a></li>
+      <li><a href="#dependencias">Instalando as dependências de navegação</a></li>
+      <li><a href="#estrutura">Estrutura de pastas</a></li>
+      <li><a href="#entrypoint">Entry point — index.js</a></li>
+      <li><a href="#app">Componente raiz — App.js</a></li>
+      <li><a href="#rotas">Configurando as rotas</a></li>
+      <li><a href="#componentes">Criando os componentes</a></li>
+      <li><a href="#telas">Criando as telas</a></li>
+      <li><a href="#navegando">Como a navegação funciona</a></li>
+      <li><a href="#rodando">Rodando o projeto</a></li>
+    </ol>
+  </nav>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 1. O QUE VAMOS CONSTRUIR -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="intro">
+    <div class="secao-numero">Seção 01</div>
+    <h2>O que vamos construir</h2>
+    <p>
+      Vamos criar um aplicativo React Native com <strong>duas telas</strong> conectadas por
+      navegação em pilha (Stack Navigation). O usuário poderá ir da tela <strong>Home</strong>
+      para a tela <strong>Products</strong> clicando em um botão, e voltar usando outro botão.
+    </p>
+    <p>
+      Além da navegação, vamos criar <strong>três componentes reutilizáveis</strong>:
+      um cabeçalho (<code>Header</code>), um título (<code>Title</code>) e um botão com ícone
+      (<code>ButtonIcon</code>).
+    </p>
+
+    <div class="fluxo">
+      <div class="fluxo-box">Tela Home</div>
+      <div class="fluxo-seta">→</div>
+      <div class="fluxo-box">Tela Products</div>
+      <div class="fluxo-seta">→</div>
+      <div class="fluxo-box">Voltar para Home</div>
+    </div>
+
+    <div class="dica dica-info">
+      <div class="dica-icon">ℹ️</div>
+      <p>Este projeto usa <strong>JavaScript puro</strong> (sem TypeScript) para que o código seja
+      mais acessível para iniciantes.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 2. PRÉ-REQUISITOS -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="pré-requisitos">
+    <div class="secao-numero">Seção 02</div>
+    <h2>Pré-requisitos</h2>
+    <p>Antes de começar, certifique-se de ter instalado na sua máquina:</p>
+
+    <table>
+      <thead>
+        <tr><th>Ferramenta</th><th>Como verificar</th><th>Onde baixar</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Node.js</strong> (v18+)</td>
+          <td><code>node -v</code></td>
+          <td>nodejs.org</td>
+        </tr>
+        <tr>
+          <td><strong>npm</strong></td>
+          <td><code>npm -v</code></td>
+          <td>Já vem com o Node</td>
+        </tr>
+        <tr>
+          <td><strong>Expo CLI</strong></td>
+          <td><code>npx expo --version</code></td>
+          <td>Instalado via npx</td>
+        </tr>
+        <tr>
+          <td><strong>Expo Go</strong> (celular)</td>
+          <td>Abrir o app</td>
+          <td>App Store / Play Store</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="dica dica-warn">
+      <div class="dica-icon">⚠️</div>
+      <p>O celular e o computador precisam estar na <strong>mesma rede Wi-Fi</strong> para o Expo Go conseguir se conectar ao projeto.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 3. CRIANDO O PROJETO -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="criando">
+    <div class="secao-numero">Seção 03</div>
+    <h2>Criando o projeto com Expo</h2>
+    <p>
+      O Expo é uma plataforma que facilita muito o desenvolvimento React Native.
+      Com um único comando, ele cria toda a estrutura inicial do projeto.
+    </p>
+
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">1</div>
+        <h3>Abra o terminal e execute o comando abaixo</h3>
+      </div>
+      <div class="passo-body">
+        <div class="codigo-bloco linha-cmd">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>Terminal</span>
+          </div>
+          <pre><code>npx create-expo-app my-app --template blank</code></pre>
+        </div>
+        <p>Isso cria uma pasta chamada <strong>my-app</strong> com o template em branco do Expo.</p>
+      </div>
+    </div>
+
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">2</div>
+        <h3>Entre na pasta do projeto</h3>
+      </div>
+      <div class="passo-body">
+        <div class="codigo-bloco linha-cmd">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>Terminal</span>
+          </div>
+          <pre><code>cd my-app</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 4. DEPENDÊNCIAS -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="dependencias">
+    <div class="secao-numero">Seção 04</div>
+    <h2>Instalando as dependências de navegação</h2>
+    <p>
+      O React Navigation não vem instalado por padrão. Precisamos instalar o núcleo da biblioteca
+      e também as dependências que ele exige para funcionar no React Native.
+    </p>
+
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">1</div>
+        <h3>Instale o núcleo do React Navigation</h3>
+      </div>
+      <div class="passo-body">
+        <div class="codigo-bloco linha-cmd">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>Terminal</span>
+          </div>
+          <pre><code>npm install @react-navigation/native</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">2</div>
+        <h3>Instale as dependências necessárias do Expo</h3>
+      </div>
+      <div class="passo-body">
+        <div class="codigo-bloco linha-cmd">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>Terminal</span>
+          </div>
+          <pre><code>npx expo install react-native-screens react-native-safe-area-context</code></pre>
+        </div>
+        <div class="dica dica-info">
+          <div class="dica-icon">ℹ️</div>
+          <p>Use sempre <code>npx expo install</code> (e não <code>npm install</code>) para dependências nativas, pois o Expo escolhe automaticamente a versão compatível.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">3</div>
+        <h3>Instale o Stack Navigator</h3>
+      </div>
+      <div class="passo-body">
+        <div class="codigo-bloco linha-cmd">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>Terminal</span>
+          </div>
+          <pre><code>npm install @react-navigation/native-stack</code></pre>
+        </div>
+        <p>O <strong>native-stack</strong> é a implementação de navegação em pilha que usa as APIs nativas do dispositivo, resultando em transições mais fluidas.</p>
+      </div>
+    </div>
+
+    <p>Ao final, as principais dependências adicionadas ao <code>package.json</code> serão:</p>
+    <table>
+      <thead>
+        <tr><th>Pacote</th><th>Para que serve</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>@react-navigation/native</code></td><td>Núcleo do React Navigation</td></tr>
+        <tr><td><code>@react-navigation/native-stack</code></td><td>Navegação em pilha (Stack)</td></tr>
+        <tr><td><code>react-native-screens</code></td><td>Gerenciamento nativo de telas</td></tr>
+        <tr><td><code>react-native-safe-area-context</code></td><td>Respeita notch e barras do sistema</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 5. ESTRUTURA DE PASTAS -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="estrutura">
+    <div class="secao-numero">Seção 05</div>
+    <h2>Estrutura de pastas</h2>
+    <p>
+      Vamos organizar o projeto dentro de uma pasta <code>src/</code> separando
+      os arquivos por responsabilidade: <strong>components</strong>, <strong>routes</strong> e <strong>screens</strong>.
+    </p>
+
+    <div class="arvore">
+      <span class="pasta">my-app/</span><br>
+      ├── <span class="destaque">index.js</span>         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#64748b">← ponto de entrada do app</span><br>
+      ├── <span class="arquivo">package.json</span><br>
+      ├── <span class="arquivo">app.json</span><br>
+      └── <span class="pasta">src/</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="destaque">App.js</span>           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#64748b">← componente raiz</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="pasta">components/</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="destaque">ButtonIcon.js</span>  &nbsp;<span style="color:#64748b">← botão com ícone</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="destaque">Header.js</span>      &nbsp;&nbsp;&nbsp;<span style="color:#64748b">← cabeçalho</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="destaque">Title.js</span>       &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#64748b">← título</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="pasta">routes/</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="destaque">index.js</span>       &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#64748b">← exporta o NavigationContainer</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="destaque">StackRoutes.js</span> &nbsp;<span style="color:#64748b">← define as rotas em pilha</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;└── <span class="pasta">screens/</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="destaque">Home.js</span>        &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#64748b">← tela inicial</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="destaque">Product.js</span>     &nbsp;&nbsp;&nbsp;<span style="color:#64748b">← tela de produtos</span><br>
+    </div>
+
+    <div class="dica dica-ok">
+      <div class="dica-icon">✅</div>
+      <p>Criar pastas separadas para <strong>components</strong>, <strong>routes</strong> e <strong>screens</strong> é uma boa prática que mantém o código organizado e facilita a manutenção.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 6. ENTRY POINT -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="entrypoint">
+    <div class="secao-numero">Seção 06</div>
+    <h2>Entry point — index.js</h2>
+    <p>
+      O <code>index.js</code> é o <strong>ponto de entrada</strong> da aplicação.
+      É o primeiro arquivo que o Expo carrega quando o app é iniciado.
+      Ele registra o componente raiz usando a função <code>registerRootComponent</code>.
+    </p>
+
+    <div class="codigo-bloco">
+      <div class="codigo-label">
+        <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span>index.js</span>
+      </div>
+      <pre><code><span class="kw">import</span> { registerRootComponent } <span class="kw">from</span> <span class="str">'expo'</span>;
+<span class="kw">import</span> App <span class="kw">from</span> <span class="str">"./src/App"</span>;
+
+registerRootComponent(App);</code></pre>
+    </div>
+
+    <table>
+      <thead><tr><th>O que faz</th><th>Explicação</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>registerRootComponent</code></td>
+          <td>Diz ao Expo qual é o componente raiz do app. É equivalente ao <code>AppRegistry.registerComponent</code> do React Native puro.</td>
+        </tr>
+        <tr>
+          <td><code>App</code></td>
+          <td>O componente que representa toda a aplicação — ele é importado de <code>src/App.js</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 7. APP.JS -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="app">
+    <div class="secao-numero">Seção 07</div>
+    <h2>Componente raiz — App.js</h2>
+    <p>
+      O <code>App.js</code> é simples: sua única responsabilidade é
+      renderizar o componente de <strong>rotas</strong>. Ele delega toda a lógica de
+      navegação para o componente <code>Routes</code>.
+    </p>
+
+    <div class="codigo-bloco">
+      <div class="codigo-label">
+        <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span>src/App.js</span>
+      </div>
+      <pre><code><span class="kw">import</span> { Routes } <span class="kw">from</span> <span class="str">"./routes"</span>;
+
+<span class="kw">export default function</span> <span class="fn">App</span>() {
+    <span class="kw">return</span> <span class="tag-jsx">&lt;Routes /&gt;</span>
+}</code></pre>
+    </div>
+
+    <div class="dica dica-info">
+      <div class="dica-icon">ℹ️</div>
+      <p>Manter o <code>App.js</code> pequeno é uma boa prática. Toda a complexidade fica isolada nos outros arquivos.</p>
+    </div>
+
+    <p>O fluxo completo de inicialização do app fica assim:</p>
+    <div class="fluxo">
+      <div class="fluxo-box">index.js</div>
+      <div class="fluxo-seta">→</div>
+      <div class="fluxo-box">App.js</div>
+      <div class="fluxo-seta">→</div>
+      <div class="fluxo-box">Routes</div>
+      <div class="fluxo-seta">→</div>
+      <div class="fluxo-box">StackRoutes</div>
+      <div class="fluxo-seta">→</div>
+      <div class="fluxo-box">Telas</div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 8. ROTAS -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="rotas">
+    <div class="secao-numero">Seção 08</div>
+    <h2>Configurando as rotas</h2>
+    <p>
+      A navegação é configurada em dois arquivos dentro da pasta <code>src/routes/</code>.
+      Essa separação em dois arquivos facilita a expansão futura (por exemplo, adicionar
+      Tab Navigation ou Drawer Navigation sem bagunçar o Stack).
+    </p>
+
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">1</div>
+        <h3>src/routes/index.js — O container de navegação</h3>
+      </div>
+      <div class="passo-body">
+        <p>
+          O <code>NavigationContainer</code> é obrigatório e deve envolver toda a estrutura de
+          navegação. Ele gerencia o estado das rotas e integra o histórico de navegação com
+          o sistema do dispositivo.
+        </p>
+        <div class="codigo-bloco">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>src/routes/index.js</span>
+          </div>
+          <pre><code><span class="kw">import</span> { NavigationContainer } <span class="kw">from</span> <span class="str">"@react-navigation/native"</span>;
+<span class="kw">import</span> { StackRoutes } <span class="kw">from</span> <span class="str">"./StackRoutes"</span>;
+
+<span class="kw">export function</span> <span class="fn">Routes</span>() {
+    <span class="kw">return</span>(
+        <span class="tag-jsx">&lt;NavigationContainer&gt;</span>
+            <span class="tag-jsx">&lt;StackRoutes /&gt;</span>
+        <span class="tag-jsx">&lt;/NavigationContainer&gt;</span>
+    )
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">2</div>
+        <h3>src/routes/StackRoutes.js — As rotas em pilha</h3>
+      </div>
+      <div class="passo-body">
+        <p>
+          O <strong>Stack Navigator</strong> funciona como uma pilha de telas. Quando você
+          navega para uma tela nova, ela é empilhada em cima da anterior.
+          Ao voltar, ela é removida da pilha.
+        </p>
+        <div class="codigo-bloco">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>src/routes/StackRoutes.js</span>
+          </div>
+          <pre><code><span class="kw">import</span> { createNativeStackNavigator } <span class="kw">from</span> <span class="str">"@react-navigation/native-stack"</span>;
+<span class="kw">import</span> Home <span class="kw">from</span> <span class="str">"../screens/Home"</span>;
+<span class="kw">import</span> Product <span class="kw">from</span> <span class="str">"../screens/Product"</span>;
+
+<span class="kw">const</span> Stack = createNativeStackNavigator();
+
+<span class="kw">export function</span> <span class="fn">StackRoutes</span>() {
+  <span class="kw">return</span> (
+    <span class="tag-jsx">&lt;Stack.Navigator</span>
+      <span class="attr">initialRouteName</span>=<span class="str">"home"</span>
+      <span class="attr">screenOptions</span>={{ headerShown: <span class="kw">true</span> }}
+    <span class="tag-jsx">&gt;</span>
+      <span class="tag-jsx">&lt;Stack.Screen</span>
+        <span class="attr">name</span>=<span class="str">"home"</span>
+        <span class="attr">component</span>={Home}
+        <span class="attr">options</span>={{ headerShown: <span class="kw">false</span> }}
+      <span class="tag-jsx">/&gt;</span>
+      <span class="tag-jsx">&lt;Stack.Screen</span>
+        <span class="attr">name</span>=<span class="str">"product"</span>
+        <span class="attr">component</span>={Product}
+        <span class="attr">options</span>={{ headerTitle: <span class="str">"Produtos"</span> }}
+      <span class="tag-jsx">/&gt;</span>
+    <span class="tag-jsx">&lt;/Stack.Navigator&gt;</span>
+  )
+}</code></pre>
+        </div>
+
+        <table>
+          <thead><tr><th>Propriedade</th><th>O que faz</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>createNativeStackNavigator()</code></td>
+              <td>Cria uma instância do navigator que gerencia as telas em pilha.</td>
+            </tr>
+            <tr>
+              <td><code>initialRouteName="home"</code></td>
+              <td>Define qual tela aparece primeiro ao abrir o app.</td>
+            </tr>
+            <tr>
+              <td><code>Stack.Screen name="home"</code></td>
+              <td>Registra a tela com o nome <strong>"home"</strong>. Esse nome é usado na navegação.</td>
+            </tr>
+            <tr>
+              <td><code>headerShown: false</code></td>
+              <td>Esconde o cabeçalho padrão na tela Home (usaremos um cabeçalho personalizado).</td>
+            </tr>
+            <tr>
+              <td><code>headerTitle: "Produtos"</code></td>
+              <td>Define o texto que aparece no cabeçalho padrão da tela Product.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 9. COMPONENTES -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="componentes">
+    <div class="secao-numero">Seção 09</div>
+    <h2>Criando os componentes</h2>
+    <p>
+      Componentes reutilizáveis evitam repetição de código. Em vez de escrever os mesmos
+      estilos em cada tela, criamos um componente uma vez e reutilizamos quantas vezes
+      quisermos.
+    </p>
+
+    <!-- Header -->
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">1</div>
+        <h3>Header.js — Cabeçalho das telas</h3>
+      </div>
+      <div class="passo-body">
+        <p>
+          O <code>Header</code> é um componente de layout. Ele organiza seus filhos
+          lado a lado, com espaçamento automático entre eles usando <code>justifyContent: 'space-between'</code>.
+        </p>
+        <div class="codigo-bloco">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>src/components/Header.js</span>
+          </div>
+          <pre><code><span class="kw">import</span> { View } <span class="kw">from</span> <span class="str">"react-native"</span>;
+
+<span class="kw">export default function</span> <span class="fn">Header</span>({ children }) {
+  <span class="kw">return</span> (
+    <span class="tag-jsx">&lt;View</span>
+      <span class="attr">style</span>={{
+        width: <span class="str">'100%'</span>,
+        flexDirection: <span class="str">'row'</span>,          <span class="cm">// filhos ficam lado a lado</span>
+        justifyContent: <span class="str">'space-between'</span>, <span class="cm">// espaço entre eles</span>
+        alignItems: <span class="str">'center'</span>,           <span class="cm">// alinha verticalmente</span>
+        marginBottom: <span class="num">54</span>,
+      }}
+    <span class="tag-jsx">&gt;</span>
+      {children}
+    <span class="tag-jsx">&lt;/View&gt;</span>
+  )
+}</code></pre>
+        </div>
+        <div class="dica dica-info">
+          <div class="dica-icon">ℹ️</div>
+          <p><strong>children</strong> é uma prop especial do React que representa tudo que está entre a abertura e o fechamento do componente. Ex.: <code>&lt;Header&gt;&lt;Titulo /&gt;&lt;Botao /&gt;&lt;/Header&gt;</code></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">2</div>
+        <h3>Title.js — Título padronizado</h3>
+      </div>
+      <div class="passo-body">
+        <p>
+          O <code>Title</code> é um componente de texto com estilo fixo. O <code>...rest</code>
+          permite que ele receba qualquer prop de texto extra, como <code>style</code> ou
+          <code>numberOfLines</code>.
+        </p>
+        <div class="codigo-bloco">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>src/components/Title.js</span>
+          </div>
+          <pre><code><span class="kw">import</span> { Text } <span class="kw">from</span> <span class="str">"react-native"</span>;
+
+<span class="kw">export default function</span> <span class="fn">Title</span>({ children, ...rest }) {
+    <span class="kw">return</span> (
+        <span class="tag-jsx">&lt;Text</span>
+          <span class="attr">style</span>={{ fontSize: <span class="num">22</span>, fontWeight: <span class="str">'700'</span> }}
+          {...rest}
+        <span class="tag-jsx">&gt;</span>
+            {children}
+        <span class="tag-jsx">&lt;/Text&gt;</span>
+    )
+}</code></pre>
+        </div>
+        <div class="dica dica-info">
+          <div class="dica-icon">ℹ️</div>
+          <p><strong>...rest</strong> (spread operator) captura todas as outras props que foram passadas e as repassa para o componente interno. Isso torna o componente flexível sem precisar listar cada prop.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ButtonIcon -->
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">3</div>
+        <h3>ButtonIcon.js — Botão com ícone</h3>
+      </div>
+      <div class="passo-body">
+        <p>
+          O <code>ButtonIcon</code> combina um botão tocável (<code>TouchableOpacity</code>)
+          com um ícone da biblioteca <code>@expo/vector-icons</code>. A prop <code>icon</code>
+          define qual ícone será exibido, e <code>...rest</code> repassa eventos como <code>onPress</code>.
+        </p>
+        <div class="codigo-bloco">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>src/components/ButtonIcon.js</span>
+          </div>
+          <pre><code><span class="kw">import</span> { TouchableOpacity } <span class="kw">from</span> <span class="str">"react-native"</span>;
+<span class="kw">import</span> { MaterialIcons } <span class="kw">from</span> <span class="str">"@expo/vector-icons"</span>;
+
+<span class="kw">export default function</span> <span class="fn">ButtonIcon</span>({ icon, ...rest }) {
+    <span class="kw">return</span>(
+        <span class="tag-jsx">&lt;TouchableOpacity</span> {...rest}<span class="tag-jsx">&gt;</span>
+            <span class="tag-jsx">&lt;MaterialIcons</span>
+                <span class="attr">name</span>={icon}
+                <span class="attr">size</span>={<span class="num">24</span>}
+            <span class="tag-jsx">/&gt;</span>
+        <span class="tag-jsx">&lt;/TouchableOpacity&gt;</span>
+    )
+}</code></pre>
+        </div>
+        <table>
+          <thead><tr><th>Prop</th><th>O que faz</th><th>Exemplo de valor</th></tr></thead>
+          <tbody>
+            <tr><td><code>icon</code></td><td>Nome do ícone da biblioteca MaterialIcons</td><td><code>"add-circle"</code></td></tr>
+            <tr><td><code>onPress</code></td><td>Função executada ao tocar no botão (via ...rest)</td><td><code>() => navigation.navigate("product")</code></td></tr>
+          </tbody>
+        </table>
+        <div class="dica dica-info">
+          <div class="dica-icon">ℹ️</div>
+          <p>A biblioteca <code>@expo/vector-icons</code> já está incluída no Expo e oferece mais de 5.000 ícones. Para ver todos os ícones disponíveis, acesse: <strong>icons.expo.fyi</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 10. TELAS -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="telas">
+    <div class="secao-numero">Seção 10</div>
+    <h2>Criando as telas</h2>
+
+    <!-- Home -->
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">1</div>
+        <h3>Home.js — Tela inicial</h3>
+      </div>
+      <div class="passo-body">
+        <p>
+          A tela Home exibe um cabeçalho com o título e um botão de "+" que leva para a
+          tela de produtos. O hook <code>useNavigation</code> fornece acesso às funções
+          de navegação.
+        </p>
+        <div class="codigo-bloco">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>src/screens/Home.js</span>
+          </div>
+          <pre><code><span class="kw">import</span> { View } <span class="kw">from</span> <span class="str">"react-native"</span>;
+<span class="kw">import</span> Header <span class="kw">from</span> <span class="str">"../components/Header"</span>;
+<span class="kw">import</span> ButtonIcon <span class="kw">from</span> <span class="str">"../components/ButtonIcon"</span>;
+<span class="kw">import</span> Title <span class="kw">from</span> <span class="str">"../components/Title"</span>;
+<span class="kw">import</span> { useNavigation } <span class="kw">from</span> <span class="str">"@react-navigation/native"</span>;
+
+<span class="kw">export default function</span> <span class="fn">Home</span>() {
+  <span class="kw">const</span> navigation = useNavigation();
+
+  <span class="kw">return</span> (
+    <span class="tag-jsx">&lt;View</span> <span class="attr">style</span>={{ flex: <span class="num">1</span>, padding: <span class="num">32</span>, paddingTop: <span class="num">54</span> }}<span class="tag-jsx">&gt;</span>
+      <span class="tag-jsx">&lt;Header&gt;</span>
+        <span class="tag-jsx">&lt;Title&gt;</span>Home<span class="tag-jsx">&lt;/Title&gt;</span>
+        <span class="tag-jsx">&lt;ButtonIcon</span>
+          <span class="attr">icon</span>=<span class="str">"add-circle"</span>
+          <span class="attr">onPress</span>={() => navigation.<span class="fn">navigate</span>(<span class="str">"product"</span>)}
+        <span class="tag-jsx">/&gt;</span>
+      <span class="tag-jsx">&lt;/Header&gt;</span>
+    <span class="tag-jsx">&lt;/View&gt;</span>
+  )
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product -->
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">2</div>
+        <h3>Product.js — Tela de produtos</h3>
+      </div>
+      <div class="passo-body">
+        <p>
+          A tela Product exibe um botão de voltar e o título "Products". O método
+          <code>navigation.goBack()</code> remove a tela atual da pilha e retorna
+          para a tela anterior.
+        </p>
+        <div class="codigo-bloco">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>src/screens/Product.js</span>
+          </div>
+          <pre><code><span class="kw">import</span> { View } <span class="kw">from</span> <span class="str">"react-native"</span>;
+<span class="kw">import</span> Header <span class="kw">from</span> <span class="str">"../components/Header"</span>;
+<span class="kw">import</span> ButtonIcon <span class="kw">from</span> <span class="str">"../components/ButtonIcon"</span>;
+<span class="kw">import</span> Title <span class="kw">from</span> <span class="str">"../components/Title"</span>;
+<span class="kw">import</span> { useNavigation } <span class="kw">from</span> <span class="str">"@react-navigation/native"</span>;
+
+<span class="kw">export default function</span> <span class="fn">Product</span>() {
+  <span class="kw">const</span> navigation = useNavigation();
+
+  <span class="kw">return</span> (
+    <span class="tag-jsx">&lt;View</span> <span class="attr">style</span>={{ flex: <span class="num">1</span>, padding: <span class="num">32</span>, paddingTop: <span class="num">54</span> }}<span class="tag-jsx">&gt;</span>
+      <span class="tag-jsx">&lt;Header&gt;</span>
+        <span class="tag-jsx">&lt;ButtonIcon</span>
+          <span class="attr">icon</span>=<span class="str">"arrow-circle-left"</span>
+          <span class="attr">onPress</span>={() => navigation.<span class="fn">goBack</span>()}
+        <span class="tag-jsx">/&gt;</span>
+        <span class="tag-jsx">&lt;Title&gt;</span>Products<span class="tag-jsx">&lt;/Title&gt;</span>
+      <span class="tag-jsx">&lt;/Header&gt;</span>
+    <span class="tag-jsx">&lt;/View&gt;</span>
+  )
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 11. COMO A NAVEGAÇÃO FUNCIONA -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="navegando">
+    <div class="secao-numero">Seção 11</div>
+    <h2>Como a navegação funciona</h2>
+    <p>
+      Entender o fluxo de navegação é essencial. O Stack Navigator funciona como uma
+      <strong>pilha de cartas</strong>: cada nova tela é colocada em cima da pilha, e
+      ao voltar, ela é removida.
+    </p>
+
+    <table>
+      <thead><tr><th>Método</th><th>O que faz</th><th>Exemplo de uso</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>navigation.navigate("nome")</code></td>
+          <td>Vai para a tela com esse nome. Se já estiver na pilha, volta para ela.</td>
+          <td>Ir de Home para Product</td>
+        </tr>
+        <tr>
+          <td><code>navigation.goBack()</code></td>
+          <td>Remove a tela atual da pilha e volta para a anterior.</td>
+          <td>Voltar de Product para Home</td>
+        </tr>
+        <tr>
+          <td><code>navigation.push("nome")</code></td>
+          <td>Adiciona uma nova instância da tela na pilha (mesmo que já exista).</td>
+          <td>Empilhar a mesma tela várias vezes</td>
+        </tr>
+        <tr>
+          <td><code>navigation.reset(...)</code></td>
+          <td>Reseta completamente a pilha de navegação.</td>
+          <td>Após login, ir para Home sem poder voltar</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>O hook <code>useNavigation</code> é a forma recomendada de acessar o objeto <code>navigation</code> dentro de qualquer componente, sem precisar passar como prop de tela em tela.</p>
+
+    <div class="dica dica-ok">
+      <div class="dica-icon">✅</div>
+      <p>Use sempre <code>useNavigation()</code> para acessar a navegação dentro de componentes filhos. Apenas as telas registradas no Stack recebem a prop <code>navigation</code> automaticamente.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- 12. RODANDO O PROJETO -->
+  <!-- ═══════════════════════════════════════ -->
+  <section class="secao" id="rodando">
+    <div class="secao-numero">Seção 12</div>
+    <h2>Rodando o projeto</h2>
+
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">1</div>
+        <h3>Instale as dependências</h3>
+      </div>
+      <div class="passo-body">
+        <div class="codigo-bloco linha-cmd">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>Terminal</span>
+          </div>
+          <pre><code>npm install</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">2</div>
+        <h3>Inicie o servidor de desenvolvimento</h3>
+      </div>
+      <div class="passo-body">
+        <div class="codigo-bloco linha-cmd">
+          <div class="codigo-label">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>Terminal</span>
+          </div>
+          <pre><code>npx expo start</code></pre>
+        </div>
+        <p>Um QR Code será exibido no terminal.</p>
+      </div>
+    </div>
+
+    <div class="passo">
+      <div class="passo-header">
+        <div class="passo-num">3</div>
+        <h3>Abra no dispositivo</h3>
+      </div>
+      <div class="passo-body">
+        <p>
+          Com o aplicativo <strong>Expo Go</strong> instalado no celular,
+          escaneie o QR Code exibido no terminal. O app abrirá automaticamente.
+        </p>
+        <div class="dica dica-warn">
+          <div class="dica-icon">⚠️</div>
+          <p>Certifique-se de que o celular e o computador estão na <strong>mesma rede Wi-Fi</strong>.</p>
+        </div>
+        <div class="dica dica-ok">
+          <div class="dica-icon">✅</div>
+          <p>Pressione <strong>R</strong> no terminal para recarregar o app, e <strong>M</strong> para abrir o menu de desenvolvedor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Apostila produzida para uso em sala de aula &nbsp;·&nbsp; React Native com Expo &nbsp;·&nbsp; Navegação com React Navigation
+</footer>
+
+</body>
+</html>

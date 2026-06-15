@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apostila 01 — Introdução ao React Native</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0d1117; --sidebar-bg: #161b22; --surface: #21262d;
+      --border: #30363d; --accent: #dc2626; --accent-hover: #b91c1c;
+      --green: #16a34a; --blue: #3b82f6; --yellow: #f1e05a;
+      --text: #e6edf3; --text-muted: #8b949e;
+      --font-mono: 'Space Mono', monospace; --font-sans: 'Inter', sans-serif;
+      --sidebar-w: 285px; --header-h: 62px;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 15px; line-height: 1.75; }
+    a { color: inherit; text-decoration: none; }
+    p { color: var(--text-muted); margin-bottom: 14px; line-height: 1.85; }
+    strong { color: var(--text); font-weight: 600; }
+
+    .site-header {
+      position: sticky; top: 0; z-index: 200; height: var(--header-h);
+      background: var(--sidebar-bg); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 14px; padding: 0 32px;
+    }
+    .site-header .badge {
+      background: var(--accent); color: #fff; font-family: var(--font-mono);
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; padding: 4px 12px; border-radius: 999px; flex-shrink: 0;
+    }
+    .site-header h1 { font-family: var(--font-mono); font-size: 15px; font-weight: 400; color: var(--text-muted); }
+    .site-header h1 strong { color: var(--text); }
+    .header-tags { margin-left: auto; display: flex; gap: 8px; }
+    .htag {
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+      background: var(--surface); border: 1px solid var(--border); padding: 3px 10px; border-radius: 4px;
+    }
+    .back-link {
+      display: flex; align-items: center; gap: 6px; font-family: var(--font-mono);
+      font-size: 11px; color: var(--text-muted); background: var(--surface);
+      border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px;
+      transition: border-color .15s, color .15s; flex-shrink: 0;
+    }
+    .back-link:hover { color: var(--accent); border-color: rgba(220,38,38,.3); }
+
+    .layout { display: flex; min-height: calc(100vh - var(--header-h)); }
+
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0; background: var(--sidebar-bg);
+      border-right: 1px solid var(--border); position: sticky; top: var(--header-h);
+      height: calc(100vh - var(--header-h)); overflow-y: auto; padding: 20px 0 40px;
+    }
+    .sidebar::-webkit-scrollbar { width: 3px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .nav-group-title {
+      font-family: var(--font-mono); font-size: 10px; text-transform: uppercase;
+      letter-spacing: 1.8px; color: var(--text-muted); padding: 16px 20px 6px; opacity: .6;
+    }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px; padding: 7px 20px;
+      font-size: 13px; color: var(--text-muted); border-left: 3px solid transparent;
+      transition: all .15s ease;
+    }
+    .nav-link:hover { color: var(--text); background: rgba(255,255,255,.04); border-left-color: var(--border); }
+    .nav-link.active { color: var(--text); border-left-color: var(--accent); background: rgba(220,38,38,.08); }
+    .nav-link .nav-num { font-family: var(--font-mono); font-size: 10px; color: var(--accent); opacity: .7; width: 20px; flex-shrink: 0; }
+    .nav-link.active .nav-num { opacity: 1; }
+    .nav-hr { border: none; border-top: 1px solid var(--border); margin: 10px 0; opacity: .5; }
+
+    .content { flex: 1; padding: 52px 72px 80px; max-width: 880px; }
+
+    .section { margin-bottom: 88px; scroll-margin-top: calc(var(--header-h) + 20px); }
+    .section-label { font-family: var(--font-mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+    .section > h2 { font-family: var(--font-mono); font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .section-intro { color: var(--text-muted); font-size: 15px; line-height: 1.9; margin-bottom: 36px; max-width: 720px; }
+
+    h3 { font-family: var(--font-sans); font-size: 17px; font-weight: 600; color: var(--text); margin: 36px 0 10px; display: flex; align-items: center; gap: 8px; }
+    h3::before { content: ''; display: inline-block; width: 3px; height: 18px; background: var(--accent); border-radius: 2px; flex-shrink: 0; }
+
+    code:not(pre code) { background: var(--surface); color: var(--yellow); padding: 2px 7px; border-radius: 4px; font-family: var(--font-mono); font-size: 12.5px; border: 1px solid var(--border); }
+
+    .code-block { background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 18px 0 28px; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .code-header .filename { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 7px; }
+    .code-header .filename::before { content: '●'; color: var(--accent); font-size: 8px; }
+    .lang-badge { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; padding: 2px 8px; border-radius: 4px; background: var(--border); color: var(--text-muted); }
+    .code-block pre { margin: 0; padding: 22px 20px; overflow-x: auto; }
+    .code-block pre code { font-family: var(--font-mono) !important; font-size: 12.5px !important; line-height: 1.85 !important; background: transparent !important; padding: 0 !important; border: none !important; color: inherit !important; }
+
+    .callout { border-radius: 8px; padding: 14px 18px; margin: 18px 0; border-left: 3px solid; font-size: 13.5px; line-height: 1.75; }
+    .callout-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 7px; }
+    .callout.tip  { background: rgba(22,163,74,.07);  border-color: var(--green); color: #bbf7d0; }
+    .callout.info { background: rgba(59,130,246,.07); border-color: var(--blue);  color: #bfdbfe; }
+    .callout.warn { background: rgba(234,179,8,.07);  border-color: #ca8a04;      color: #fef08a; }
+    .callout.red  { background: rgba(220,38,38,.07);  border-color: var(--accent); color: #fecaca; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 20px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 18px 16px; transition: border-color .2s; }
+    .card:hover { border-color: var(--accent); }
+    .card-icon { font-size: 22px; margin-bottom: 10px; }
+    .card h4 { font-family: var(--font-mono); font-size: 12.5px; color: var(--text); margin: 0 0 6px; }
+    .card p { font-size: 12.5px; margin: 0; color: var(--text-muted); line-height: 1.6; }
+
+    .file-tree { background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 10px; padding: 22px 24px; font-family: var(--font-mono); font-size: 13px; line-height: 2.1; margin: 18px 0; }
+    .ft-folder { color: #79c0ff; } .ft-js { color: var(--yellow); } .ft-ts { color: #60a5fa; }
+    .ft-json { color: #86efac; } .ft-comment { color: var(--text-muted); font-size: 11.5px; }
+
+    .steps { display: flex; flex-direction: column; gap: 16px; margin: 20px 0; }
+    .step { display: flex; gap: 14px; align-items: flex-start; }
+    .step-num { background: var(--accent); color: #fff; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .step-content h4 { font-family: var(--font-sans); font-size: 14px; font-weight: 600; color: var(--text); margin: 0 0 4px; }
+    .step-content p { font-size: 13.5px; margin: 0; }
+
+    .mtable { width: 100%; border-collapse: collapse; font-size: 13px; margin: 16px 0 28px; }
+    .mtable thead th { background: var(--surface); color: var(--text); padding: 11px 16px; text-align: left; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+    .mtable tbody td { padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-muted); vertical-align: top; }
+    .mtable tbody td:first-child { font-family: var(--font-mono); color: var(--yellow); font-size: 12.5px; }
+    .mtable tbody tr:hover td { background: rgba(255,255,255,.02); }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 24px; }
+    .tag { font-family: var(--font-mono); font-size: 11px; padding: 3px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); }
+
+    .site-footer { background: var(--sidebar-bg); border-top: 1px solid var(--border); padding: 28px 72px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+    .site-footer .accent { color: var(--accent); }
+
+    ::-webkit-scrollbar { width: 8px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; } .content { padding: 32px 24px 60px; }
+      .site-header { padding: 0 20px; } .header-tags { display: none; }
+      .site-footer { padding: 24px; }
+    }
+
+    /* ── SIDEBAR TOGGLE ── */
+    .sidebar-toggle {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); cursor: pointer; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s, color .15s, border-color .15s; flex-shrink: 0;
+    }
+    .sidebar-toggle:hover { background: rgba(220,38,38,.1); color: var(--accent); border-color: rgba(220,38,38,.3); }
+    .sidebar { transition: width 0.25s ease, padding 0.25s ease; }
+    .sidebar.collapsed { width: 0; padding: 0; overflow: hidden; border: none; }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <span class="badge">Apostila 01</span>
+  <h1><strong>Introdução ao React Native</strong> &nbsp;—&nbsp; Dispositivos Móveis</h1>
+  <div class="header-tags">
+    <span class="htag">React Native</span>
+    <span class="htag">Expo</span>
+    <span class="htag">JSX</span>
+  </div>
+  <button class="sidebar-toggle" id="sidebarToggle" title="Alternar menu lateral">☰</button>
+  <a class="back-link" href="../index.html">← Voltar</a>
+</header>
+
+<div class="layout">
+
+<nav class="sidebar">
+  <span class="nav-group-title">Fundamentos</span>
+  <a class="nav-link active" href="#s1"><span class="nav-num">01</span> O que é React Native?</a>
+  <a class="nav-link" href="#s2"><span class="nav-num">02</span> Configurando o Ambiente</a>
+  <a class="nav-link" href="#s3"><span class="nav-num">03</span> Primeiro Projeto</a>
+  <hr class="nav-hr">
+  <span class="nav-group-title">Componentes</span>
+  <a class="nav-link" href="#s4"><span class="nav-num">04</span> Estrutura do Projeto</a>
+  <a class="nav-link" href="#s5"><span class="nav-num">05</span> Componentes Essenciais</a>
+</nav>
+
+<main class="content">
+
+<!-- ── S01 ── -->
+<section class="section" id="s1">
+  <div class="section-label">Seção 01</div>
+  <h2>O que é React Native?</h2>
+  <p class="section-intro">
+    React Native é um framework open-source criado pelo Facebook (Meta) que permite
+    desenvolver aplicativos móveis para <strong>iOS e Android</strong> usando apenas JavaScript
+    e React — sem precisar escrever código nativo em Swift ou Kotlin.
+  </p>
+
+  <h3>Nativo vs. Multiplataforma</h3>
+  <p>
+    Antes do React Native, existiam três abordagens para criar apps. Entender as diferenças
+    é fundamental para justificar a escolha da ferramenta certa para cada projeto.
+  </p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">📱</div>
+      <h4>Nativo Puro</h4>
+      <p>Swift/Kotlin. Máxima performance, acesso total ao hardware. Dois codebases para manter.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚛️</div>
+      <h4>React Native</h4>
+      <p>JavaScript que compila para componentes nativos reais. Um codebase, performance próxima ao nativo.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h4>Híbrido/WebView</h4>
+      <p>HTML dentro de um container. Fácil, mas performance visivelmente inferior ao nativo.</p>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-title">💡 Como o React Native funciona?</div>
+    O JavaScript que você escreve roda em uma thread separada (JS Thread) e se comunica com a
+    thread nativa (UI Thread) via uma <strong>ponte (bridge)</strong>. Os componentes que você usa
+    — como <code>&lt;View&gt;</code> e <code>&lt;Text&gt;</code> — não são HTML: eles são mapeados
+    para <code>UIView</code> no iOS e <code>android.view.View</code> no Android.
+    Na arquitetura nova (JSI + Fabric), essa comunicação é ainda mais direta e síncrona.
+  </div>
+
+  <h3>Por que usar o Expo?</h3>
+  <p>
+    O Expo é uma plataforma construída sobre o React Native que abstrai toda a configuração
+    complexa de Xcode e Android Studio. Para aprendizado e para a maioria dos projetos
+    profissionais, o Expo é a escolha certa.
+  </p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">🚀</div>
+      <h4>Sem configuração nativa</h4>
+      <p>Não precisa de Mac para testar no iOS. Não precisa configurar Android Studio.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📦</div>
+      <h4>SDK rico</h4>
+      <p>Câmera, GPS, notificações, sensores — tudo com APIs simples e documentação clara.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔄</div>
+      <h4>Hot Reload</h4>
+      <p>Veja as mudanças instantaneamente no app físico ou no simulador, sem recompilar.</p>
+    </div>
+  </div>
+
+  <div class="tags">
+    <span class="tag">React Native 0.74+</span>
+    <span class="tag">Expo SDK 51+</span>
+    <span class="tag">JavaScript ES6+</span>
+    <span class="tag">JSX</span>
+    <span class="tag">iOS &amp; Android</span>
+  </div>
+</section>
+
+
+<!-- ── S02 ── -->
+<section class="section" id="s2">
+  <div class="section-label">Seção 02</div>
+  <h2>Configurando o Ambiente</h2>
+  <p class="section-intro">
+    Para desenvolver com Expo, você precisa de apenas três ferramentas instaladas na sua máquina.
+    O processo leva menos de 10 minutos.
+  </p>
+
+  <h3>Pré-requisitos</h3>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Node.js (versão 18 ou superior)</h4>
+        <p>Baixe em <strong>nodejs.org</strong>. O Node inclui o <code>npm</code>, que usaremos para instalar pacotes. Confirme a instalação com <code>node --version</code> no terminal.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Visual Studio Code</h4>
+        <p>Editor recomendado. Instale as extensões: <strong>React Native Tools</strong> (Microsoft) e <strong>Prettier</strong> para formatação automática.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Expo Go no celular</h4>
+        <p>Baixe o app <strong>Expo Go</strong> na Play Store (Android) ou App Store (iOS). Com ele, você vai rodar seu app no dispositivo físico sem precisar compilar.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Expo CLI (global)</h4>
+        <p>Com o Node instalado, rode no terminal:</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="filename">terminal</span>
+      <span class="lang-badge">Shell</span>
+    </div>
+    <pre><code class="language-bash">npm install -g expo-cli
+
+# Verifique a instalação
+expo --version</code></pre>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-title">⚠️ Windows: use o terminal correto</div>
+    No Windows, prefira o <strong>PowerShell</strong> ou o terminal do VS Code.
+    Se aparecer um erro de "execution policy", rode:
+    <code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</code>
+  </div>
+
+  <h3>Verificando tudo</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="filename">terminal — verificação</span>
+      <span class="lang-badge">Shell</span>
+    </div>
+    <pre><code class="language-bash">node --version     # deve mostrar v18.x.x ou superior
+npm --version      # deve mostrar 9.x.x ou superior
+expo --version     # deve mostrar a versão do Expo CLI</code></pre>
+  </div>
+</section>
+
+
+<!-- ── S03 ── -->
+<section class="section" id="s3">
+  <div class="section-label">Seção 03</div>
+  <h2>Criando o Primeiro Projeto</h2>
+  <p class="section-intro">
+    Com o ambiente configurado, criar um projeto Expo é um único comando. Você terá
+    um app funcional rodando no seu celular em menos de 5 minutos.
+  </p>
+
+  <h3>Criando o projeto</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="filename">terminal</span>
+      <span class="lang-badge">Shell</span>
+    </div>
+    <pre><code class="language-bash"># Cria um novo projeto com o template em branco
+npx create-expo-app meu-primeiro-app --template blank
+
+# Entra na pasta do projeto
+cd meu-primeiro-app
+
+# Inicia o servidor de desenvolvimento
+npx expo start</code></pre>
+  </div>
+
+  <p>
+    Após rodar <code>npx expo start</code>, um <strong>QR code</strong> aparece no terminal.
+    Abra o app Expo Go no celular e escaneie o QR code. O app vai carregar no seu dispositivo.
+  </p>
+
+  <div class="callout tip">
+    <div class="callout-title">💡 Expo Snack — sem instalar nada</div>
+    Se preferir, acesse <strong>snack.expo.dev</strong> pelo navegador. É um ambiente online
+    completo para testar React Native diretamente no navegador, com preview em tempo real.
+    Ótimo para experimentos rápidos e exercícios em sala.
+  </div>
+
+  <h3>O arquivo App.js inicial</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="filename">App.js</span>
+      <span class="lang-badge">JavaScript</span>
+    </div>
+    <pre><code class="language-javascript">import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, Text, View } from 'react-native';
+// Importa componentes nativos do React Native
+// Não existe &lt;div&gt;, &lt;p&gt; ou &lt;span&gt; — tudo é componente nativo
+
+export default function App() {
+  // Função que retorna JSX — a sintaxe que mistura JS com "HTML nativo"
+  return (
+    &lt;View style={styles.container}&gt;
+      {/* View é equivalente a uma &lt;div&gt; no HTML */}
+      &lt;Text&gt;Olá, Mundo!&lt;/Text&gt;
+      {/* Text é o único componente que pode conter texto diretamente */}
+      &lt;StatusBar style="auto" /&gt;
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,                    // Ocupa toda a tela disponível
+    backgroundColor: '#fff',
+    alignItems: 'center',       // Centraliza horizontalmente
+    justifyContent: 'center',   // Centraliza verticalmente
+  },
+});</code></pre>
+  </div>
+
+  <div class="callout red">
+    <div class="callout-title">⚠️ React Native não usa HTML</div>
+    Nunca use <code>&lt;div&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;span&gt;</code> ou qualquer tag HTML.
+    No React Native, usamos componentes específicos: <code>&lt;View&gt;</code> no lugar de <code>&lt;div&gt;</code>,
+    <code>&lt;Text&gt;</code> no lugar de <code>&lt;p&gt;</code>, <code>&lt;Image&gt;</code> para imagens.
+    Todo texto visível DEVE estar dentro de um componente <code>&lt;Text&gt;</code>.
+  </div>
+</section>
+
+
+<!-- ── S04 ── -->
+<section class="section" id="s4">
+  <div class="section-label">Seção 04</div>
+  <h2>Estrutura do Projeto</h2>
+  <p class="section-intro">
+    Entender a estrutura de arquivos gerada pelo Expo é o primeiro passo para navegar
+    pelo código com segurança e organizar seus próprios projetos.
+  </p>
+
+  <div class="file-tree">
+    <span class="ft-folder">meu-primeiro-app/</span><br>
+    &nbsp;&nbsp;├── <span class="ft-js">App.js</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-comment">← Ponto de entrada da aplicação</span><br>
+    &nbsp;&nbsp;├── <span class="ft-json">app.json</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-comment">← Configurações do app (nome, ícone, versão)</span><br>
+    &nbsp;&nbsp;├── <span class="ft-json">package.json</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-comment">← Dependências e scripts do projeto</span><br>
+    &nbsp;&nbsp;├── <span class="ft-json">babel.config.js</span> &nbsp;<span class="ft-comment">← Transpilador (não mexa aqui)</span><br>
+    &nbsp;&nbsp;├── <span class="ft-folder">assets/</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-comment">← Imagens, fontes e ícones</span><br>
+    &nbsp;&nbsp;│ &nbsp;&nbsp;├── icon.png<br>
+    &nbsp;&nbsp;│ &nbsp;&nbsp;└── splash.png<br>
+    &nbsp;&nbsp;└── <span class="ft-folder">node_modules/</span> &nbsp;&nbsp;&nbsp;<span class="ft-comment">← Dependências instaladas (nunca edite)</span>
+  </div>
+
+  <h3>O arquivo app.json</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="filename">app.json</span>
+      <span class="lang-badge">JSON</span>
+    </div>
+    <pre><code class="language-json">{
+  "expo": {
+    "name": "Meu Primeiro App",     // Nome exibido embaixo do ícone no celular
+    "slug": "meu-primeiro-app",     // Identificador único na URL do Expo
+    "version": "1.0.0",             // Versão do app (major.minor.patch)
+    "orientation": "portrait",      // portrait | landscape | default
+    "icon": "./assets/icon.png",    // Ícone do app (1024x1024px recomendado)
+    "splash": {
+      "image": "./assets/splash.png", // Tela de carregamento
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "platforms": ["ios", "android"] // Plataformas alvo
+  }
+}</code></pre>
+  </div>
+
+  <h3>Organização recomendada para projetos maiores</h3>
+  <div class="file-tree">
+    <span class="ft-folder">meu-app/</span><br>
+    &nbsp;&nbsp;├── <span class="ft-js">App.js</span><br>
+    &nbsp;&nbsp;├── <span class="ft-folder">src/</span><br>
+    &nbsp;&nbsp;│ &nbsp;&nbsp;├── <span class="ft-folder">components/</span> &nbsp;&nbsp;<span class="ft-comment">← Componentes reutilizáveis</span><br>
+    &nbsp;&nbsp;│ &nbsp;&nbsp;├── <span class="ft-folder">screens/</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-comment">← Telas completas da aplicação</span><br>
+    &nbsp;&nbsp;│ &nbsp;&nbsp;├── <span class="ft-folder">hooks/</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-comment">← Hooks customizados</span><br>
+    &nbsp;&nbsp;│ &nbsp;&nbsp;├── <span class="ft-folder">services/</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-comment">← Chamadas de API</span><br>
+    &nbsp;&nbsp;│ &nbsp;&nbsp;└── <span class="ft-folder">utils/</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ft-comment">← Funções auxiliares</span><br>
+    &nbsp;&nbsp;└── <span class="ft-folder">assets/</span>
+  </div>
+</section>
+
+
+<!-- ── S05 ── -->
+<section class="section" id="s5">
+  <div class="section-label">Seção 05</div>
+  <h2>Componentes Essenciais</h2>
+  <p class="section-intro">
+    React Native oferece um conjunto de componentes que correspondem a elementos visuais
+    nativos do iOS e Android. Dominar esses componentes base é o alicerce de todo desenvolvimento.
+  </p>
+
+  <h3>View e Text</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="filename">App.js</span>
+      <span class="lang-badge">JSX</span>
+    </div>
+    <pre><code class="language-javascript">import { View, Text, StyleSheet } from 'react-native';
+
+export default function App() {
+  return (
+    &lt;View style={styles.container}&gt;
+
+      &lt;View style={styles.card}&gt;
+        {/* View pode ser aninhada: funciona como &lt;div&gt; com Flexbox */}
+        &lt;Text style={styles.titulo}&gt;React Native&lt;/Text&gt;
+        &lt;Text style={styles.descricao}&gt;
+          Todo texto DEVE estar dentro de um componente Text.
+          Não existe texto "solto" fora de Text no React Native.
+        &lt;/Text&gt;
+      &lt;/View&gt;
+
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f0f0f0',
+    padding: 20,
+    justifyContent: 'center',
+  },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 20,
+    // Sombra no iOS
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    // Sombra no Android
+    elevation: 3,
+  },
+  titulo: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginBottom: 8,
+  },
+  descricao: {
+    fontSize: 14,
+    color: '#666',
+    lineHeight: 22,
+  },
+});</code></pre>
+  </div>
+
+  <h3>Image</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="filename">App.js</span>
+      <span class="lang-badge">JSX</span>
+    </div>
+    <pre><code class="language-javascript">import { View, Image, StyleSheet } from 'react-native';
+
+export default function App() {
+  return (
+    &lt;View&gt;
+      {/* Imagem local (dentro do projeto) */}
+      &lt;Image
+        source={require('./assets/icon.png')}
+        style={styles.imagemLocal}
+      /&gt;
+
+      {/* Imagem remota (URL) — OBRIGATÓRIO informar width e height */}
+      &lt;Image
+        source={{ uri: 'https://picsum.photos/300/200' }}
+        style={styles.imagemRemota}
+        resizeMode="cover"  // cover | contain | stretch | center
+      /&gt;
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  imagemLocal: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,   // Torna circular (metade do width/height)
+  },
+  imagemRemota: {
+    width: '100%',      // 100% da largura do pai
+    height: 200,
+    borderRadius: 12,
+  },
+});</code></pre>
+  </div>
+
+  <h3>TouchableOpacity e Pressable</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="filename">App.js</span>
+      <span class="lang-badge">JSX</span>
+    </div>
+    <pre><code class="language-javascript">import { View, Text, TouchableOpacity, Pressable, StyleSheet } from 'react-native';
+
+export default function App() {
+  return (
+    &lt;View style={styles.container}&gt;
+
+      {/* TouchableOpacity: reduz a opacidade ao pressionar */}
+      &lt;TouchableOpacity
+        style={styles.botao}
+        onPress={() => alert('Botão pressionado!')}
+        activeOpacity={0.7}   // Opacidade ao pressionar (0 a 1)
+      &gt;
+        &lt;Text style={styles.textoBotao}&gt;Toque aqui&lt;/Text&gt;
+      &lt;/TouchableOpacity&gt;
+
+      {/* Pressable: mais moderno, mais controle de estados */}
+      &lt;Pressable
+        style={({ pressed }) =&gt; [
+          styles.botao,
+          pressed &amp;&amp; { opacity: 0.6, transform: [{ scale: 0.97 }] }
+        ]}
+        onPress={() =&gt; console.log('Pressable!')}
+      &gt;
+        &lt;Text style={styles.textoBotao}&gt;Pressable moderno&lt;/Text&gt;
+      &lt;/Pressable&gt;
+
+    &lt;/View&gt;
+  );
+}</code></pre>
+  </div>
+
+  <h3>TextInput</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="filename">App.js</span>
+      <span class="lang-badge">JSX</span>
+    </div>
+    <pre><code class="language-javascript">import { useState } from 'react';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [nome, setNome] = useState('');
+
+  return (
+    &lt;View style={styles.container}&gt;
+      &lt;TextInput
+        style={styles.input}
+        placeholder="Digite seu nome"
+        placeholderTextColor="#999"
+        value={nome}
+        onChangeText={setNome}       // Chamado a cada tecla digitada
+        autoCapitalize="words"       // none | sentences | words | characters
+        keyboardType="default"       // default | numeric | email-address | phone-pad
+        returnKeyType="done"         // O botão do teclado: done | next | search
+        onSubmitEditing={() =&gt; console.log('Enter pressionado')}
+      /&gt;
+      &lt;Text&gt;Você digitou: {nome}&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+  </div>
+
+  <h3>Referência rápida de componentes</h3>
+  <table class="mtable">
+    <thead>
+      <tr><th>Componente</th><th>Equivalente Web</th><th>Uso principal</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>View</td><td>&lt;div&gt;</td><td>Container, layout com Flexbox</td></tr>
+      <tr><td>Text</td><td>&lt;p&gt; / &lt;span&gt;</td><td>Todo texto visível na tela</td></tr>
+      <tr><td>Image</td><td>&lt;img&gt;</td><td>Imagens locais e remotas</td></tr>
+      <tr><td>TextInput</td><td>&lt;input type="text"&gt;</td><td>Campos de texto editáveis</td></tr>
+      <tr><td>ScrollView</td><td>&lt;div&gt; com overflow-y</td><td>Conteúdo rolável (listas pequenas)</td></tr>
+      <tr><td>FlatList</td><td>— (virtualizado)</td><td>Listas longas com performance</td></tr>
+      <tr><td>TouchableOpacity</td><td>&lt;button&gt;</td><td>Qualquer elemento tocável</td></tr>
+      <tr><td>SafeAreaView</td><td>— (nativo)</td><td>Evita a "franjinha" do iPhone</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip">
+    <div class="callout-title">🚀 Próximos passos</div>
+    Com os componentes base dominados, o próximo passo é aprender a gerenciar o
+    <strong>estado</strong> da aplicação com os Hooks do React — especialmente
+    <code>useState</code> e <code>useEffect</code>, que são o coração de qualquer
+    app React Native interativo. Isso está na <strong>Apostila 02</strong>.
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer class="site-footer">
+  <span>Apostila 01 — Introdução ao React Native &nbsp;·&nbsp; Dispositivos Móveis</span>
+  <span>Desenvolvido por <span class="accent">William Firmino</span></span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => { hljs.highlightAll(); });
+  const sections = document.querySelectorAll('.section[id]');
+  const navLinks = document.querySelectorAll('.nav-link[href^="#"]');
+  const setActive = (id) => {
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === `#${id}`) link.classList.add('active');
+    });
+  };
+  new IntersectionObserver(
+    entries => entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); }),
+    { rootMargin: '-20% 0px -70% 0px', threshold: 0 }
+  ).observe ? sections.forEach(s => new IntersectionObserver(
+    entries => entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); }),
+    { rootMargin: '-20% 0px -70% 0px', threshold: 0 }
+  ).observe(s)) : null;
+
+  const sidebarToggleBtn = document.getElementById('sidebarToggle');
+  const sidebarEl = document.querySelector('.sidebar');
+  function applySidebar(collapsed) {
+    sidebarEl.classList.toggle('collapsed', collapsed);
+    sidebarToggleBtn.textContent = collapsed ? '☰' : '✕';
+    sidebarToggleBtn.title = collapsed ? 'Mostrar menu lateral' : 'Fechar menu lateral';
+  }
+  applySidebar(localStorage.getItem('sidebar-mob') === 'true');
+  sidebarToggleBtn.addEventListener('click', () => {
+    const isCollapsed = sidebarEl.classList.contains('collapsed');
+    localStorage.setItem('sidebar-mob', String(!isCollapsed));
+    applySidebar(!isCollapsed);
+  });
+</script>
+</body>
+</html>
